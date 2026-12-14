@@ -1,0 +1,28 @@
+const inrFmt = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2 });
+
+/** ₹1,02,798.00 (Indian digit grouping). */
+export const inr = (n: number) => inrFmt.format(n);
+
+/** USDC with trailing zeros trimmed but at least 2 decimals: "5.807797", "12.50". */
+export function usdc(s: string): string {
+  const [w, f = ""] = s.split(".");
+  const trimmed = f.replace(/0+$/, "");
+  return `${w}.${trimmed.length >= 2 ? trimmed : trimmed.padEnd(2, "0")}`;
+}
+
+/** "0:42" style countdown; "0:00" once passed. */
+export function countdown(msLeft: number): string {
+  const s = Math.max(0, Math.ceil(msLeft / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+export const SCOPE_TEXT: Record<string, string> = {
+  "catalog:read": "Search vouchers and see prices",
+  "orders:create": "Request purchases for you to approve",
+  "subscriptions:manage": "Manage autopay plans within your on-chain limit",
+};
+
+export const shortAddr = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
+
+/** Solana Pay transaction request link (https://docs.solanapay.com/spec#specification-transaction-request). */
+export const solanaPayLink = (origin: string, approvalId: string) => `solana:${encodeURIComponent(`${origin}/pay/${approvalId}`)}`;
