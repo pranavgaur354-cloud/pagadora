@@ -3,7 +3,8 @@
  * rollup (ER). Key handling is the caller's: pass public keys in, sign the returned
  * transactions with KMS-backed signers (platform) or the user's wallet.
  */
-import { BN, Program, type Provider } from "@anchor-lang/core";
+import { Program, type Provider } from "@anchor-lang/core";
+import BN from "bn.js";
 import { DELEGATION_PROGRAM_ID, MAGIC_CONTEXT_ID, MAGIC_PROGRAM_ID } from "@magicblock-labs/ephemeral-rollups-sdk";
 import { TOKEN_PROGRAM_ID, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { Connection, PublicKey, Transaction, type TransactionInstruction } from "@solana/web3.js";
