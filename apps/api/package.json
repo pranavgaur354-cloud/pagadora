@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "preview": "tsx scripts/preview.ts",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.check.json",
     "test": "vitest run --coverage",
@@ -11,13 +12,26 @@
     "dev": "tsx watch src/server.ts"
   },
   "dependencies": {
+    "@asp/mcp": "workspace:^",
+    "@asp/sdk": "workspace:^",
+    "@fastify/cookie": "^11.1.5",
+    "@fastify/formbody": "^9.0.2",
+    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/static": "^11.0.0",
+    "@solana/spl-token": "0.4.15",
+    "@solana/web3.js": "1.99.0",
+    "bs58": "^6.0.0",
     "fastify": "^5.12.9",
     "pg": "^8.23.1",
+    "tweetnacl": "^1.0.3",
+    "web-push": "^4.0.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@modelcontextprotocol/client": "2.5.0",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
+    "@types/web-push": "^3.6.4",
     "@vitest/coverage-v8": "^5.1.2",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2",

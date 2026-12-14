@@ -8,3 +8,4 @@ target/
 .anchor/
 test-ledger/
 *.log
+.playwright-mcp/
