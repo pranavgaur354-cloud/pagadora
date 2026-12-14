@@ -12,3 +12,20 @@ triggers and constraints (ledger balance, append-only) are visible in review, no
 ## D3 (2026-12-14): TDS recognised at SETTLED
 The VDA transfer is complete only when escrow is released to our vault, so `tds_payable` and
 `tds_records` are written then. Refunded orders carry no TDS. Needs CA confirmation (open-questions Q2).
+
+## D4 (2026-12-14): Anchor 1.2.2 + Solana 4.1.2 for the program
+MagicBlock's current SDK (0.20.1) requires anchor-lang ^1.2.2. Older SDK lines that support
+Anchor 0.31 lag behind the delegation program. Both toolchains were already installed; the repo
+pins them via Anchor.toml `[toolchain]` and `infra/scripts/env.sh`, leaving global defaults alone.
+
+## D5 (2026-12-14): Escrow authority is the Config PDA, not the Order PDA
+A delegated Order is owned by the delegation program and cannot sign on the base layer. Keeping
+token authority on a never-delegated PDA means refunds and settlement never depend on the ER.
+
+## D6 (2026-12-14): Quote signer co-signs create_order
+Binds amount, quote hash and expiry to a platform-issued quote without putting INR pricing
+on-chain. Also lets the platform pay fees and rent, so users need only USDC.
+
+## D7 (2026-12-14): Anyone may undelegate and expire after quote expiry + grace
+If the platform stalls, the user (or any keeper) can pull the order back from the ER and refund
+the escrow to the user's own token account. Funds can only go to the user.
