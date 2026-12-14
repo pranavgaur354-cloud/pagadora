@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "preview": "tsx scripts/preview.ts",
+    "dev:verify-user": "tsx scripts/dev-verify-user.ts",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.check.json",
     "test": "vitest run --coverage",
