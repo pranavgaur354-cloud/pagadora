@@ -7,8 +7,8 @@ See the product spec for the full picture. This file records what exists and how
 | | Milestone | Status |
 |-|-|-|
 | M1 | Skeleton: repo, CI, schema, state machine, ledger | **Done** (2026-12-14) |
-| M2 | Anchor escrow + SDK on devnet, MagicBlock delegation | **Built, local tests pass; devnet run pending SOL** |
-| M3 | MCP tools, OAuth, approval app | |
+| M2 | Anchor escrow + SDK on devnet, MagicBlock delegation | **Done** (2026-12-14), devnet program `AjYLJk7oBobVHFxzWTCodsiGjh3AH6KJLVLJHmFv293r` |
+| M3 | MCP tools, OAuth, approval app | Next |
 | M4 | KYC, wallet screening, limits, TDS enforcement | |
 | M5 | Xoxoday sandbox + off-ramp adapter | |
 | M6 | Squads spending limits + scheduler | |
