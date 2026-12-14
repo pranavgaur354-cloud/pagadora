@@ -158,3 +158,13 @@ describe("database guarantees", () => {
     expect(await migrate(db)).toEqual([]);
   });
 });
+
+describe("funding time vs observation time", () => {
+  it("accepts FUNDED observed after expiry when the funding itself happened before expiry", async () => {
+    const { orderId } = await newOrder(await makeUser(db));
+    await transitionOrder(db, { orderId, to: "PENDING_APPROVAL", actor: "test", now: later(2) });
+    await transitionOrder(db, { orderId, to: "FUNDED", actor: "chain", now: later(120), occurredAt: later(30) });
+    const s = await db.query("SELECT status FROM orders WHERE id = $1", [orderId]);
+    expect(s.rows[0].status).toBe("FUNDED");
+  });
+});
