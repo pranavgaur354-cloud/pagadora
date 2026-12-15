@@ -36,7 +36,10 @@ jobs:
           sh -c "$(curl -sSfL https://release.anza.xyz/v4.1.2/install)"
           echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
       - name: Install Anchor 1.2.2
-        run: cargo install --git https://github.com/solana-foundation/anchor --tag v1.2.2 anchor-cli --locked
+        # The CLI's dependencies need a newer rustc than the program's pinned 1.89 toolchain.
+        run: |
+          rustup toolchain install stable --profile minimal
+          cargo +stable install --git https://github.com/solana-foundation/anchor --tag v1.2.2 anchor-cli --locked
       - run: anchor build
       - run: cargo test -p order_escrow
 
