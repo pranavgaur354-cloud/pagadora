@@ -47,7 +47,7 @@ export function registerRoutes(app: FastifyInstance, d: RouteDeps) {
   const currentUser = (req: FastifyRequest) => d.sessions.resolve(sessionToken(req));
   /** JSON API: session cookie + a custom header, which cross-site forms cannot send (CSRF). */
   const requireUser = async (req: FastifyRequest, reply: FastifyReply) => {
-    if (req.method !== "GET" && req.headers["x-requested-with"] !== "agentic-pay") {
+    if (req.method !== "GET" && req.headers["x-requested-with"] !== "pagadora") {
       return reply.code(403).send({ error: "CSRF", message: "missing x-requested-with header" });
     }
     const userId = await currentUser(req);
@@ -185,7 +185,7 @@ export function registerRoutes(app: FastifyInstance, d: RouteDeps) {
   });
 
   // ---------- Solana Pay transaction request (spec: https://docs.solanapay.com/spec) ----------
-  app.get("/pay/:id", async () => ({ label: "Agentic Pay", icon: `${d.baseUrl}/app/icon-192.png` }));
+  app.get("/pay/:id", async () => ({ label: "Pagadora", icon: `${d.baseUrl}/app/icon.svg` }));
   app.post("/pay/:id", { config: { rateLimit: { max: 20, timeWindow: "1 minute" } } }, async (req) => {
     const { id } = z.object({ id: z.uuid() }).parse(req.params);
     const { account } = z.object({ account: z.string().min(32).max(44) }).parse(req.body);

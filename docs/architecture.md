@@ -120,7 +120,7 @@ One Fastify process serves everything on one origin (`apps/api/src/app.ts`):
 | `/oauth/authorize` | Consent page (needs a signed-in session); POST is CSRF-protected; redirects carry `iss` (RFC 9207) |
 | `/oauth/token`, `/oauth/register`, `/oauth/revoke` | Code + PKCE (S256 only), refresh rotation, DCR; CIMD client ids are fetched and cached |
 | `/api/auth/*` | Sign-In With Solana: the wallet signs a server-built message; session cookie `asp_session` |
-| `/api/*` | App JSON API; writes require the `x-requested-with: agentic-pay` header (CSRF) |
+| `/api/*` | App JSON API; writes require the `x-requested-with: pagadora` header (CSRF) |
 | `/pay/:approvalId` | Solana Pay transaction request: GET label, POST `{account}` → create_order tx |
 | `/app/*` | The approval PWA (`apps/mobile`) |
 

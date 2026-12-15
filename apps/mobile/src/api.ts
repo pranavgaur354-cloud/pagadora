@@ -6,7 +6,7 @@ async function req<T>(path: string, init: RequestInit = {}): Promise<T> {
   const res = await fetch(path, {
     credentials: "same-origin",
     ...init,
-    headers: { ...(init.body ? { "content-type": "application/json" } : {}), "x-requested-with": "agentic-pay", ...init.headers },
+    headers: { ...(init.body ? { "content-type": "application/json" } : {}), "x-requested-with": "pagadora", ...init.headers },
   });
   const body = res.headers.get("content-type")?.includes("json") ? await res.json() : {};
   if (!res.ok) throw new ApiError(res.status, body.error ?? "ERROR", body.message ?? `Request failed (${res.status})`);

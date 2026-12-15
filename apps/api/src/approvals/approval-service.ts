@@ -67,7 +67,7 @@ export class ApprovalService {
     if (a.status !== "PENDING") throw new DomainError("APPROVAL_CLOSED", `this request is ${a.status.toLowerCase()}`);
     if (this.now() >= a.expires_at) throw new DomainError("QUOTE_EXPIRED", "this request has expired; ask your agent for a new quote");
     const w = await this.db.query("SELECT 1 FROM wallets WHERE user_id = $1 AND address = $2", [a.user_id, account]);
-    if (!w.rowCount) throw new DomainError("WALLET_NOT_LINKED", "use the wallet you signed in to Agentic Pay with");
+    if (!w.rowCount) throw new DomainError("WALLET_NOT_LINKED", "use the wallet you signed in to Pagadora with");
 
     const { transaction, messageHash } = await this.chain.buildCreateOrderTx({
       orderId: a.order_id, userWallet: account, amountUsdc: BigInt(a.total_usdc), quoteHash: a.quote_hash, quoteExpiry: a.expires_at,

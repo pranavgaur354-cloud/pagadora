@@ -15,7 +15,7 @@ export function loginView(root: HTMLElement, next: string) {
           h("button", { class: "wallet", onclick: () => signIn(w) },
             h("img", { src: w.icon, alt: "", width: "28", height: "28" }), `Sign in with ${w.name}`)))
       : h("div", { class: "stack" },
-          h("p", { class: "muted" }, "No wallet found in this browser. Open Agentic Pay inside your wallet app:"),
+          h("p", { class: "muted" }, "No wallet found in this browser. Open Pagadora inside your wallet app:"),
           ...walletBrowseLinks(location.href).map((l) => h("a", { class: "button secondary", href: l.href }, `Open in ${l.name}`)));
 
     mount(root,
@@ -23,7 +23,7 @@ export function loginView(root: HTMLElement, next: string) {
         h("h1", { class: "title" }, "Approve what your agent buys"),
         h("p", { class: "lede" }, "Your AI agent can ask to buy vouchers for you. Nothing is paid until you sign it in your own wallet."),
         h("label", { class: "check", for: "consent" }, consent,
-          h("span", {}, "I agree to the ", h("a", { href: "/app/privacy" }, "privacy notice"), ". Agentic Pay stores my wallet address, KYC status and order history.")),
+          h("span", {}, "I agree to the ", h("a", { href: "/app/privacy" }, "privacy notice"), ". Pagadora stores my wallet address, KYC status and order history.")),
         choices, status));
   };
 

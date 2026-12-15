@@ -37,7 +37,7 @@ afterAll(async () => { await app.close(); await db.end(); });
 
 const http = (path: string, init: RequestInit = {}) => fetch(`${BASE}${path}`, { redirect: "manual", ...init });
 const jsonPost = (path: string, body: unknown, headers: Record<string, string> = {}) =>
-  http(path, { method: "POST", headers: { "content-type": "application/json", "x-requested-with": "agentic-pay", cookie, ...headers }, body: JSON.stringify(body) });
+  http(path, { method: "POST", headers: { "content-type": "application/json", "x-requested-with": "pagadora", cookie, ...headers }, body: JSON.stringify(body) });
 
 async function signIn(kp: Keypair) {
   const c = await (await http(`/api/auth/challenge?address=${kp.publicKey.toBase58()}`)).json() as { nonce: string; message: string };
@@ -144,7 +144,7 @@ describe("M3: agent requests a voucher, user approves from their wallet", () => 
 
     // Wallet (Solana Pay): GET label, POST account -> tx.
     const approvalId = pending[0]!.id;
-    expect(await (await http(`/pay/${approvalId}`)).json()).toMatchObject({ label: "Agentic Pay" });
+    expect(await (await http(`/pay/${approvalId}`)).json()).toMatchObject({ label: "Pagadora", icon: expect.stringMatching(/\/app\/icon\.svg$/) });
     const stranger = await jsonPost(`/pay/${approvalId}`, { account: Keypair.generate().publicKey.toBase58() });
     expect(stranger.status).toBe(403);
     const pay = await jsonPost(`/pay/${approvalId}`, { account: wallet.publicKey.toBase58() }, { "user-agent": "Phantom/25" });
@@ -186,7 +186,7 @@ describe("M3: agent requests a voucher, user approves from their wallet", () => 
     const { access_token } = await connectAgent();
     const agents = await (await http("/api/agents", { headers: { cookie } })).json() as Array<{ id: string }>;
     for (const a of agents) {
-      const r = await http(`/api/agents/${a.id}`, { method: "DELETE", headers: { cookie, "x-requested-with": "agentic-pay" } });
+      const r = await http(`/api/agents/${a.id}`, { method: "DELETE", headers: { cookie, "x-requested-with": "pagadora" } });
       expect(r.status).toBe(200);
     }
     expect((await jsonPost("/mcp", { jsonrpc: "2.0", id: 1, method: "tools/list" }, { authorization: `Bearer ${access_token}` })).status).toBe(401);

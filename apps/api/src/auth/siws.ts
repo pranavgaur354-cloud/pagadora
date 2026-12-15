@@ -22,7 +22,7 @@ export class SiwsService {
     const message = [
       `${this.origin.host} wants you to sign in with your Solana account:`,
       address, "",
-      "Sign in to Agentic Pay. This signature does not move any funds.", "",
+      "Sign in to Pagadora. This signature does not move any funds.", "",
       `URI: ${this.origin.origin}`, "Version: 1", `Chain ID: ${this.cluster}`,
       `Nonce: ${nonce}`, `Issued At: ${issued.toISOString()}`,
     ].join("\n");

@@ -199,7 +199,7 @@ export class OrderEngine {
 
 function nextStep(status: OrderStatus, approval: OrderView["approval_status"]): string {
   if (status === "PENDING_APPROVAL" && approval === "pending") {
-    return "Waiting for the user to approve on their phone in the Agentic Pay app. You cannot approve it. Check again with get_order_status.";
+    return "Waiting for the user to approve on their phone in the Pagadora app. You cannot approve it. Check again with get_order_status.";
   }
   if (status === "EXPIRED") return approval === "rejected" ? "The user rejected this order." : "The approval window passed. Get a new quote if the user still wants it.";
   if (status === "FUNDED" || status === "FULFILLING") return "Approved and paid. The voucher is being issued.";

@@ -32,13 +32,13 @@ function requireScope(p: Principal, scope: string) {
 
 export function buildServer(ports: PlatformPorts, p: Principal): McpServer {
   const server = new McpServer(
-    { name: "agentic-pay", version: "0.1.0" },
+    { name: "pagadora", version: "0.1.0" },
     {
       instructions:
-        "Agentic Pay buys Indian gift vouchers for the user, paid in USDC on Solana. Flow: search_catalog -> get_quote -> " +
+        "Pagadora buys Indian gift vouchers for the user, paid in USDC on Solana. Flow: search_catalog -> get_quote -> " +
         "create_order -> get_order_status. You can only REQUEST a purchase: the user approves every order by signing in their " +
         "wallet on their phone, and you cannot do that for them. Quotes expire after about 60 seconds, so call create_order " +
-        "right after get_quote, and tell the user to open the Agentic Pay app to approve.",
+        "right after get_quote, and tell the user to open the Pagadora app to approve.",
     },
   );
   const scoped = (scope: string, fn: () => Promise<unknown>) => run(ports, async () => { requireScope(p, scope); return fn(); });
@@ -66,7 +66,7 @@ export function buildServer(ports: PlatformPorts, p: Principal): McpServer {
 
   server.registerTool("create_order", {
     title: "Request a purchase",
-    description: "Create an order from a fresh quote_id. This does NOT spend money: it sends an approval request to the user's phone, and the purchase happens only if they sign it in their wallet before the quote expires. Always returns approval_status: pending first. Tell the user to approve in the Agentic Pay app, then poll get_order_status. Reuse the same idempotency_key when retrying the same purchase.",
+    description: "Create an order from a fresh quote_id. This does NOT spend money: it sends an approval request to the user's phone, and the purchase happens only if they sign it in their wallet before the quote expires. Always returns approval_status: pending first. Tell the user to approve in the Pagadora app, then poll get_order_status. Reuse the same idempotency_key when retrying the same purchase.",
     inputSchema: z.object({
       quote_id: z.uuid(),
       idempotency_key: z.string().min(8).max(128).regex(/^[\w.:-]+$/).describe("Unique per intended purchase, e.g. a UUID you generate"),
@@ -74,7 +74,7 @@ export function buildServer(ports: PlatformPorts, p: Principal): McpServer {
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
   }, async ({ quote_id, idempotency_key }) => scoped("orders:create", async () => ({
     ...(await ports.createOrder(p, quote_id, idempotency_key)),
-    user_action_required: "The user must approve this order on their phone in the Agentic Pay app. You cannot approve it.",
+    user_action_required: "The user must approve this order on their phone in the Pagadora app. You cannot approve it.",
   })));
 
   server.registerTool("get_order_status", {

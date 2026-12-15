@@ -1,6 +1,6 @@
 {
-  "name": "Agentic Pay",
-  "short_name": "Agentic Pay",
+  "name": "Pagadora",
+  "short_name": "Pagadora",
   "description": "Approve what your AI agent buys for you.",
   "start_url": "/app/",
   "scope": "/app/",

@@ -11,7 +11,7 @@ export async function homeView(root: HTMLElement, me: Me) {
   const [pending, orders, agents] = await Promise.all([api.pending(), api.orders(), api.agents()]);
   const pushBtn = await pushButton();
   mount(root, h("main", { class: "page" },
-    h("header", { class: "bar" }, h("span", { class: "brand" }, "Agentic Pay"),
+    h("header", { class: "bar" }, h("span", { class: "brand" }, "Pagadora"),
       h("button", { class: "link", onclick: async () => { await api.logout(); location.assign("/app/login"); } }, "Sign out")),
     me.kyc_status !== "VERIFIED" ? h("p", { class: "notice" }, "Finish KYC before your agent can buy anything. (KYC opens in the next release.)") : null,
     h("h1", { class: "title" }, pending.length ? `${pending.length} waiting for you` : "Nothing to approve"),
@@ -20,7 +20,7 @@ export async function homeView(root: HTMLElement, me: Me) {
     pushBtn,
     h("h2", {}, "Connected agents"),
     agents.length ? h("ul", { class: "agents" }, ...agents.map((a) => agentRow(a, root, me)))
-      : h("p", { class: "muted" }, "None yet. Add Agentic Pay as an MCP server in your agent, then sign in here when it asks."),
+      : h("p", { class: "muted" }, "None yet. Add Pagadora as an MCP server in your agent, then sign in here when it asks."),
     h("h2", {}, "Orders"),
     orders.length ? h("ul", { class: "orders" }, ...orders.map(orderRow)) : h("p", { class: "muted" }, "No orders yet."),
     h("p", { class: "muted small" }, `Wallet ${me.wallets.filter(Boolean).map(shortAddr).join(", ")}`)));

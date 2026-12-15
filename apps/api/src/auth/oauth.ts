@@ -109,7 +109,7 @@ export class OAuthServer {
       authorization_servers: [this.cfg.issuer],
       scopes_supported: Object.keys(SCOPES),
       bearer_methods_supported: ["header"],
-      resource_name: "Agentic Pay",
+      resource_name: "Pagadora",
     };
   }
 

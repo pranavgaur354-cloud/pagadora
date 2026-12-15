@@ -9,7 +9,7 @@ export function consentPage(a: { clientName: string; clientId: string; registrat
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Connect ${esc(a.clientName)}</title><link rel="stylesheet" href="/app/consent.css"></head>
 <body><main class="card">
-<p class="eyebrow">Agentic Pay</p>
+<p class="eyebrow">Pagadora</p>
 <h1>Connect <span>${esc(a.clientName)}</span>?</h1>
 <p class="muted">Client: ${esc(host)} (${esc(a.registration === "cimd" ? "verified metadata URL" : "self-registered")})</p>
 <p>This agent will be able to:</p><ul class="scopes">${scopes}</ul>
