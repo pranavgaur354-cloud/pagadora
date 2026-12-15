@@ -1,0 +1,11 @@
+{
+  "name": "Pagadora",
+  "short_name": "Pagadora",
+  "description": "Approve what your AI agent buys for you.",
+  "start_url": "/app/",
+  "scope": "/app/",
+  "display": "standalone",
+  "background_color": "#EEF1F6",
+  "theme_color": "#1B1F3B",
+  "icons": [{ "src": "/app/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

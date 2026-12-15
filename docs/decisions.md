@@ -29,3 +29,18 @@ on-chain. Also lets the platform pay fees and rent, so users need only USDC.
 ## D7 (2026-12-14): Anyone may undelegate and expire after quote expiry + grace
 If the platform stalls, the user (or any keeper) can pull the order back from the ER and refund
 the escrow to the user's own token account. Funds can only go to the user.
+
+## D8 (2026-12-14): Sign in with the wallet (SIWS), not email or phone
+The wallet is already the thing that approves payments, so it is the login too. No password or
+OTP store, and less PII (DPDP). KYC (M4) adds the verified identity on top.
+
+## D9 (2026-12-14): Our own OAuth authorization server, CIMD preferred, DCR kept
+MCP clients discover us through RFC 9728/8414. Client ID Metadata Documents are preferred by the
+current MCP spec; Dynamic Client Registration stays for clients that don't support CIMD yet.
+Public clients only, PKCE S256 only, tokens audience-bound to `/mcp`.
+
+## D10 (2026-12-14): Approval app is a PWA served from the API origin
+One origin means one tunnel/cert, same-site cookies and a Solana Pay URL on the same host.
+React Native can replace it later; the API it uses (`/api/*`, `/pay/*`) stays the same.
+Approval links are capability URLs: anyone with the link can view the receipt, but only the
+user's linked wallet can get the transaction to sign.

@@ -11,6 +11,7 @@
     "idl": "cp ../../target/idl/order_escrow.json src/idl/order_escrow.json && cp ../../target/types/order_escrow.ts src/idl/order_escrow.ts",
     "test": "vitest run",
     "test:devnet": "DEVNET_E2E=1 vitest run test/devnet.e2e.test.ts",
+    "devnet:fund-user": "tsx scripts/devnet-fund-user.ts",
     "devnet:setup": "tsx scripts/devnet-setup.ts"
   },
   "dependencies": {
@@ -26,5 +27,11 @@
     "tsx": "^4.23.16",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
   }
 }

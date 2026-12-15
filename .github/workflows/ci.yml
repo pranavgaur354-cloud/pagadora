@@ -21,8 +21,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @asp/api typecheck
+      - run: pnpm --filter @asp/api --filter @asp/mcp --filter @asp/mobile typecheck
       - run: pnpm --filter @asp/api test
+      - run: pnpm --filter @asp/mobile test
+      - run: pnpm --filter @asp/mobile build
 
   program:
     runs-on: ubuntu-latest
