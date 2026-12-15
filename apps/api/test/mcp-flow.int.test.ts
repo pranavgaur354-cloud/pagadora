@@ -72,8 +72,9 @@ async function connectAgent(scope?: string): Promise<{ access_token: string; ref
   return token.json() as Promise<{ access_token: string; refresh_token: string }>;
 }
 
-async function mcpClient(accessToken: string) {
-  const client = new Client({ name: "test-agent", version: "1.0.0" });
+/** `modern` negotiates the 2026-07-28 protocol, which subscriptions/listen needs; the SDK defaults to 2025-era. */
+async function mcpClient(accessToken: string, era: "legacy" | "modern" = "legacy") {
+  const client = new Client({ name: "test-agent", version: "1.0.0" }, era === "modern" ? { versionNegotiation: { mode: "auto" } } : {});
   await client.connect(new StreamableHTTPClientTransport(new URL(`${BASE}/mcp`), { authProvider: { token: async () => accessToken } }));
   return client;
 }
@@ -124,6 +125,7 @@ describe("M3: agent requests a voucher, user approves from their wallet", () => 
 
     const tools = (await agent.listTools()).tools.map((t) => t.name).sort();
     expect(tools).toEqual(["create_order", "get_limits", "get_order_status", "get_quote", "search_catalog"]);
+    expect((await agent.listResourceTemplates()).resourceTemplates.map((t) => t.uriTemplate)).toEqual(["pagadora://orders/{order_id}"]);
 
     const search = await call(agent, "search_catalog", { query: "amazon" });
     expect(search.data.items[0]).toMatchObject({ sku: "amazon-pay", face_values_inr: expect.arrayContaining([500]) });
@@ -161,6 +163,69 @@ describe("M3: agent requests a voucher, user approves from their wallet", () => 
 
     const audit = await db.query("SELECT action FROM audit_log WHERE subject = $1 ORDER BY id", [`approval:${approvalId}`]);
     expect(audit.rows.map((r) => r.action)).toEqual(["approval.presented", "approval.approved"]);
+    await agent.close();
+  });
+
+  it("pushes approve and reject to a subscribed agent, and refuses other users' orders", async () => {
+    const { access_token } = await connectAgent();
+    const agent = await mcpClient(access_token, "modern");
+    const updates: string[] = [];
+    let wake: () => void = () => {};
+    agent.setNotificationHandler("notifications/resources/updated", (n) => { updates.push(n.params.uri); wake(); });
+    const nextUpdate = () => new Promise<void>((r) => { wake = r; });
+    const readOrder = async (uri: string) =>
+      JSON.parse(((await agent.readResource({ uri })).contents[0] as { text: string }).text) as Record<string, any>;
+
+    const place = async (key: string) => {
+      const q = await call(agent, "get_quote", { sku: "amazon-pay", face_value_inr: 100 });
+      const o = await call(agent, "create_order", { quote_id: q.data.quote_id, idempotency_key: key });
+      expect(o.data.resource_uri).toBe(`pagadora://orders/${o.data.order_id}`);
+      return o.data as { order_id: string; resource_uri: string };
+    };
+
+    // Approve: the wallet funds the escrow and the watcher sees it.
+    const a = await place("push-approve-1");
+    const subA = await agent.listen({ resourceSubscriptions: [a.resource_uri] });
+    expect(subA.honoredFilter.resourceSubscriptions).toEqual([a.resource_uri]);
+    const gotA = nextUpdate();
+    const [ap] = await (await http("/api/approvals", { headers: { cookie } })).json() as Array<{ id: string }>;
+    expect((await jsonPost(`/pay/${ap!.id}`, { account: wallet.publicKey.toBase58() })).status).toBe(200);
+    const issued = chain.issued.at(-1)!;
+    expect(issued.orderId).toBe(a.order_id);
+    chain.fund(issued.orderId, { user: wallet.publicKey.toBase58(), amountUsdc: issued.amountUsdc, quoteHash: issued.quoteHash, status: "funded" }, new Date());
+    await platform.approvals.sweep();
+    await gotA;
+    expect(updates).toEqual([a.resource_uri]);
+    expect(await readOrder(a.resource_uri)).toMatchObject({ status: "FUNDED", approval_status: "approved" });
+    await subA.close();
+
+    // Reject from the app.
+    const b = await place("push-reject-1");
+    const subB = await agent.listen({ resourceSubscriptions: [b.resource_uri] });
+    const gotB = nextUpdate();
+    const pending = await (await http("/api/approvals", { headers: { cookie } })).json() as Array<{ id: string }>;
+    expect((await jsonPost(`/api/approvals/${pending[0]!.id}/reject`, {})).status).toBe(200);
+    await gotB;
+    expect(updates).toEqual([a.resource_uri, b.resource_uri]);
+    expect(await readOrder(b.resource_uri)).toMatchObject({ approval_status: "rejected" });
+    await subB.close();
+
+    // Someone else's order, a made-up id and a non-order URI are all refused before the SDK sees them.
+    const otherUser = await signIn(Keypair.generate());
+    await db.query("UPDATE users SET kyc_status = 'VERIFIED', pan_present = true WHERE id = $1", [otherUser]);
+    const { access_token: otherToken } = await connectAgent();
+    const other = await mcpClient(otherToken, "modern");
+    for (const [uri, why] of [
+      [a.resource_uri, /order not found/],
+      ["pagadora://orders/00000000-0000-4000-8000-000000000000", /order not found/],
+      ["file:///etc/passwd", /not a Pagadora order URI/],
+    ] as const) {
+      await expect(other.listen({ resourceSubscriptions: [uri] })).rejects.toThrow(why);
+    }
+    // ...and they can't read it either.
+    await expect(other.readResource({ uri: a.resource_uri })).rejects.toThrow();
+    await other.close();
+    await signIn(wallet);
     await agent.close();
   });
 

@@ -27,8 +27,30 @@ interface ApprovalRow {
 /** Seconds past quote expiry before we treat an approval as expired: covers chain clock skew. */
 export const EXPIRY_BUFFER_MS = 30_000;
 
+/** An approval request was decided. Emitted only after the change is committed. */
+export interface ApprovalDecision {
+  approvalId: string;
+  orderId: string;
+  userId: string;
+  status: "APPROVED" | "REJECTED" | "EXPIRED";
+}
+
 export class ApprovalService {
+  private readonly listeners = new Set<(d: ApprovalDecision) => void>();
+
   constructor(private readonly db: Db, private readonly chain: EscrowGateway, private readonly now: () => Date) {}
+
+  /** Subscribe to decisions (e.g. to notify the agent). Returns an unsubscribe function. */
+  onDecision(fn: (d: ApprovalDecision) => void): () => void {
+    this.listeners.add(fn);
+    return () => { this.listeners.delete(fn); };
+  }
+
+  private emit(a: ApprovalRow, status: ApprovalDecision["status"]) {
+    const d = { approvalId: a.id, orderId: a.order_id, userId: a.user_id, status };
+    // A failing listener must not undo or block a decision that is already committed.
+    for (const fn of this.listeners) { try { fn(d); } catch { /* notification is best-effort; agents can still poll */ } }
+  }
 
   private async load(id: string): Promise<ApprovalRow> {
     const { rows } = await this.db.query<ApprovalRow>(
@@ -112,6 +134,7 @@ export class ApprovalService {
     if (!updated.rowCount) return;
     await transitionOrder(this.db, { orderId: a.order_id, to: "EXPIRED", actor: ctx.actor, now: this.now(), detail: { reason } });
     await this.audit(`approval.${status.toLowerCase()}`, `approval:${a.id}`, ctx, { order_id: a.order_id, reason });
+    this.emit(a, status);
   }
 
   /**
@@ -158,6 +181,7 @@ export class ApprovalService {
         });
         await this.db.query("UPDATE orders SET escrow_tx_sig = $2 WHERE id = $1", [a.order_id, sig]);
         await this.audit("approval.approved", `approval:${a.id}`, chainCtx, { order_id: a.order_id, signature: sig, wallet: o.user });
+        this.emit(a, "APPROVED");
         out.funded++;
       } else if (this.now().getTime() > a.expires_at.getTime() + EXPIRY_BUFFER_MS) {
         await this.close(a, "EXPIRED", chainCtx, "not approved before quote expiry");
