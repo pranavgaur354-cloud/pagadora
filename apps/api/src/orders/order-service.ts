@@ -77,13 +77,17 @@ async function lockOrder(tx: Tx, orderId: string): Promise<LockedOrder> {
  */
 export async function transitionOrder(
   db: Db,
-  args: { orderId: string; to: OrderStatus; actor: string; now: Date; detail?: Record<string, unknown> },
+  args: {
+    orderId: string; to: OrderStatus; actor: string; now: Date; detail?: Record<string, unknown>;
+    /** When the event actually happened (e.g. the funding tx's block time); defaults to `now`. */
+    occurredAt?: Date;
+  },
 ): Promise<void> {
   await withTx(db, async (tx) => {
     const o = await lockOrder(tx, args.orderId);
     assertTransition(o.status, args.to);
     // Never fund at a stale price: approval after quote expiry is refused (constraint §3).
-    if (args.to === "FUNDED" && isQuoteExpired(o.expiresAt, args.now)) {
+    if (args.to === "FUNDED" && isQuoteExpired(o.expiresAt, args.occurredAt ?? args.now)) {
       throw new QuoteExpiredError("cannot fund an order whose quote has expired");
     }
 

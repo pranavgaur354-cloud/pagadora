@@ -21,5 +21,35 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck
-      - run: pnpm test
+      - run: pnpm --filter @asp/api --filter @asp/mcp --filter @asp/mobile typecheck
+      - run: pnpm --filter @asp/api test
+      - run: pnpm --filter @asp/mobile test
+      - run: pnpm --filter @asp/mobile build
+
+  program:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.89.0
+      - name: Install Solana 4.1.2
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/v4.1.2/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Install Anchor 1.2.2
+        # The CLI's dependencies need a newer rustc than the program's pinned 1.89 toolchain.
+        run: |
+          rustup toolchain install stable --profile minimal
+          cargo +stable install --git https://github.com/solana-foundation/anchor --tag v1.2.2 anchor-cli --locked
+      - run: anchor build
+      - run: cargo test -p order_escrow
+
+  sdk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @asp/sdk typecheck
+      - run: pnpm --filter @asp/sdk test

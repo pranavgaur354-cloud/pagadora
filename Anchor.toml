@@ -1,0 +1,22 @@
+[toolchain]
+anchor_version = "1.2.2"
+solana_version = "4.1.2"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.devnet]
+order_escrow = "AjYLJk7oBobVHFxzWTCodsiGjh3AH6KJLVLJHmFv293r"
+
+[programs.localnet]
+order_escrow = "11111111111111111111111111111111"
+
+[provider]
+cluster = "devnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "cargo test -p order_escrow"
+
+[hooks]

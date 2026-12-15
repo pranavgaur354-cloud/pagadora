@@ -11,3 +11,10 @@ Questions to resolve with partners or advisers. Code is stubbed behind an interf
 | Q5 | Off-ramp partner (GSX / Onramp.money): API access, rate-quote validity window, payout SLA. | Partnerships | M5 |
 | Q6 | Xoxoday Plum sandbox access and webhook signature scheme. | Partnerships | M5 |
 | Q7 | Card issuer for phase 2: will an issuer fund per-user virtual cards from crypto-derived INR? | Partnerships | M6 |
+| Q8 | ER liveness: if the MagicBlock validator holding a delegated order is down, undelegation cannot happen and escrow stays locked until it recovers. Does the delegation program offer a timeout or forced undelegation? Until answered, keep the delegation window short and alert on orders delegated > N minutes. | Eng / MagicBlock | M7 |
+| Q9 | `initialize_config` is first-come: deploy and initialise in one script run so nobody front-runs it, or gate it on the program upgrade authority (needs a BPF-upgradeable loader in tests). | Eng | M7 |
+| Q10 | Treasury is a plain token account on devnet; switch to the Squads v4 vault ATA in M6 (`update_config`). | Eng | M6 |
+| Q11 | Devnet USDC: we use our own 6-dp test mint; Circle's devnet USDC (4zMMC9...) can't be minted freely. | Eng | — |
+| Q12 | 60-second quotes vs phone approval: a push, unlock, open wallet and sign can take longer than 60s. Options: longer TTL for the approval window with a re-quote check at funding (the price check already uses block time), or a "refresh quote" button in the app. Needs a product call. | Product | M4 |
+| Q13 | Agent names are self-declared at registration (DCR) or in the CIMD document. The consent and approval screens show the client's host to help, but a malicious client can still call itself "Claude". Consider a verified-client list. | Product / Eng | M7 |
+| Q14 | Testing on a phone needs public HTTPS (Solana Pay and wallets refuse plain http). Pick a tunnel for dev (cloudflared or ngrok) and a staging domain. | Eng | M3 |
