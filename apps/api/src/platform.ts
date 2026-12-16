@@ -4,7 +4,7 @@ import { ApprovalService } from "./approvals/approval-service.js";
 import { OAuthServer } from "./auth/oauth.js";
 import { SessionService } from "./auth/sessions.js";
 import { SiwsService } from "./auth/siws.js";
-import { CatalogService, FakeVoucherProvider, type VoucherProvider } from "./catalog/catalog.js";
+import { CatalogService, CompositeVoucherProvider, FakeStreamingProvider, FakeVoucherProvider, type Category, type VoucherProvider } from "./catalog/catalog.js";
 import type { EscrowGateway } from "./chain/escrow-gateway.js";
 import { SolanaEscrowGateway } from "./chain/escrow-gateway.js";
 import { FileKeypairSigner } from "./chain/signer.js";
@@ -44,7 +44,7 @@ export function buildPlatform(config: AppConfig, db: Db, o: PlatformOverrides = 
   const env = config.env;
   const now = o.now ?? (() => new Date());
   const base = env.PUBLIC_BASE_URL.replace(/\/$/, "");
-  const catalog = new CatalogService(o.voucherProvider ?? new FakeVoucherProvider());
+  const catalog = new CatalogService(o.voucherProvider ?? new CompositeVoucherProvider([new FakeVoucherProvider(), new FakeStreamingProvider()]));
   const fixed = inrToPaise(env.DEV_FIXED_RATE_INR);
   const [primaryRate, secondaryRate] = o.rates ?? [new FixedRateProvider("dev-primary", fixed), new FixedRateProvider("dev-secondary", fixed)];
   const notifier = o.notifier ?? (env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY
@@ -76,7 +76,7 @@ export function buildPlatform(config: AppConfig, db: Db, o: PlatformOverrides = 
     verifyAccessToken: (t) => oauth.verifyAccessToken(t),
     searchCatalog: async (q) => (await catalog.search({
       ...(q.query ? { query: q.query } : {}),
-      ...(q.category ? { category: q.category as "shopping" } : {}),
+      ...(q.category ? { category: q.category as Category } : {}),
       ...(q.max_face_value_inr ? { maxDenominationPaise: BigInt(q.max_face_value_inr) * 100n } : {}),
     })).map((i) => ({
       sku: i.sku, brand: i.brand, category: i.category, description: i.description, in_stock: i.inStock,

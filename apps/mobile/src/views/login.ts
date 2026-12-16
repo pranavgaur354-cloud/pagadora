@@ -1,5 +1,7 @@
 import { api } from "../api";
+import { voucherCard } from "../card";
 import { h, mount } from "../dom";
+import { walletLabel } from "../format";
 import { connect, onWalletsChanged, signMessage, solanaWallets, walletBrowseLinks } from "../wallet";
 
 const CONSENT_VERSION = "2026-12";
@@ -13,18 +15,24 @@ export function loginView(root: HTMLElement, next: string) {
     const choices = wallets.length
       ? h("div", { class: "stack" }, ...wallets.map((w) =>
           h("button", { class: "wallet", onclick: () => signIn(w) },
-            h("img", { src: w.icon, alt: "", width: "28", height: "28" }), `Sign in with ${w.name}`)))
+            h("img", { src: w.icon, alt: "", width: "28", height: "28" }), `Sign in with ${walletLabel(w.name)}`)),
+          ...(wallets.some((w) => w.name === "Mobile Wallet Adapter")
+            ? walletBrowseLinks(location.href).map((l) => h("a", { class: "button secondary", href: l.href }, `Or open in ${l.name}`)) : []))
       : h("div", { class: "stack" },
           h("p", { class: "muted" }, "No wallet found in this browser. Open Pagadora inside your wallet app:"),
           ...walletBrowseLinks(location.href).map((l) => h("a", { class: "button secondary", href: l.href }, `Open in ${l.name}`)));
 
     mount(root,
       h("main", { class: "page" },
-        h("h1", { class: "title" }, "Approve what your agent buys"),
-        h("p", { class: "lede" }, "Your AI agent can ask to buy vouchers for you. Nothing is paid until you sign it in your own wallet."),
+        h("h1", { class: "title" }, "Your agent shops. You ", h("span", { class: "mark-word" }, "approve"), "."),
+        h("p", { class: "lede" }, "Vouchers in INR, paid from your USDC. Your AI agent can only ask. Nothing is paid until you sign it in your own wallet."),
         h("label", { class: "check", for: "consent" }, consent,
           h("span", {}, "I agree to the ", h("a", { href: "/app/privacy" }, "privacy notice"), ". Pagadora stores my wallet address, KYC status and order history.")),
-        choices, status));
+        choices, status,
+        h("div", { class: "card-stack fan", "aria-hidden": "true" },
+          voucherCard({ merchant: "BookMyShow", sub: "Movie voucher", footLabel: "Value", footValue: "₹1,000", index: 0 }),
+          voucherCard({ merchant: "Swiggy", sub: "Food voucher", footLabel: "Value", footValue: "₹250", index: 1 }),
+          voucherCard({ merchant: "Amazon Pay", sub: "Gift voucher", footLabel: "Value", footValue: "₹500", index: 2 }))));
   };
 
   async function signIn(w: Parameters<typeof connect>[0]) {

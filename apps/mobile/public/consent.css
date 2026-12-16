@@ -1,14 +1,18 @@
 @import url("/app/fonts.css");
-:root { --ink:#1B1F3B; --paper:#EEF1F6; --muted:#5B6478; --ok:#0F7B5F; }
+/* Matches the app (design v2): dark page, the agent shown on a lavender card, cream pill for the main action. */
+:root { --night:#18181B; --surface:#26262B; --line:#35353B; --cream:#FFF4DF; --hi:#F6F2EA; --lo:#A19D95; --ink:#1E1B16; --lavender:#A99BF0; --mint:#B9E0C6; color-scheme:dark; }
 * { box-sizing: border-box; }
-body { margin:0; min-height:100dvh; background:var(--paper); color:var(--ink); font:400 1rem/1.5 "Hanken Grotesk Variable", system-ui, sans-serif; display:grid; place-items:start center; padding:2rem 1.25rem; }
-.card { width:100%; max-width:28rem; background:#fff; padding:1.75rem 1.5rem; border-radius:6px; box-shadow:0 1px 0 #d5dbe6, 0 12px 32px -18px rgba(27,31,59,.35); }
-.eyebrow { margin:0 0 .25rem; color:var(--muted); font-size:.875rem; }
-h1 { margin:0 0 .5rem; font-size:1.625rem; line-height:1.2; font-weight:650; letter-spacing:-.01em; }
-.muted { color:var(--muted); font-size:.875rem; margin-top:0; }
-.scopes { padding-left:1.1rem; } .scopes li { margin:.5rem 0; } .scopes span { color:var(--muted); font-size:.9375rem; }
-.note { border-left:3px solid var(--ok); padding:.25rem 0 .25rem .75rem; font-size:.9375rem; }
-.actions { display:flex; gap:.75rem; margin-top:1.5rem; }
-button { flex:1; font:inherit; font-weight:600; padding:.8rem 1rem; border-radius:6px; border:2px solid var(--ink); background:var(--ink); color:#fff; cursor:pointer; }
-button.secondary { background:transparent; color:var(--ink); }
-button:focus-visible { outline:3px solid var(--ok); outline-offset:2px; }
+body { margin:0; min-height:100dvh; background:var(--night); color:var(--hi); font:400 1rem/1.5 "Outfit Variable", system-ui, sans-serif; display:grid; place-items:start center; padding:2rem 1.25rem; }
+.card { width:100%; max-width:28rem; display:grid; gap:1rem; }
+.eyebrow { margin:0; justify-self:start; background:var(--lavender); color:var(--ink); font-weight:700; font-size:.875rem; padding:.3rem .8rem; border-radius:999px; }
+h1 { margin:0; font-size:2rem; line-height:1.1; font-weight:700; letter-spacing:-.03em; }
+p { margin:0; }
+.muted { color:var(--lo); font-size:.875rem; }
+.scopes { list-style:none; padding:0; margin:0; display:grid; gap:.6rem; }
+.scopes li { background:var(--surface); border-radius:22px; padding:.9rem 1.1rem; }
+.scopes span { color:var(--lo); font-size:.875rem; }
+.note { border:1.5px solid var(--line); border-radius:22px; padding:.9rem 1.1rem; font-size:.9375rem; }
+.actions { display:flex; flex-direction:column-reverse; gap:.75rem; margin-top:.5rem; }
+button { font:inherit; font-weight:600; min-height:3.5rem; border-radius:999px; border:0; background:var(--cream); color:var(--ink); cursor:pointer; }
+button.secondary { background:var(--surface); color:var(--hi); }
+button:focus-visible { outline:3px solid var(--lavender); outline-offset:3px; }

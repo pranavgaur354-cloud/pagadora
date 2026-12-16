@@ -503,6 +503,91 @@ export type OrderEscrow = {
           "name": "treasury"
         },
         {
+          "name": "program",
+          "address": "AjYLJk7oBobVHFxzWTCodsiGjh3AH6KJLVLJHmFv293r"
+        },
+        {
+          "name": "programData",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  144,
+                  159,
+                  1,
+                  38,
+                  180,
+                  224,
+                  132,
+                  119,
+                  72,
+                  21,
+                  61,
+                  61,
+                  116,
+                  170,
+                  192,
+                  79,
+                  121,
+                  216,
+                  187,
+                  141,
+                  248,
+                  69,
+                  148,
+                  201,
+                  40,
+                  95,
+                  114,
+                  248,
+                  246,
+                  198,
+                  152,
+                  253
+                ]
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                2,
+                168,
+                246,
+                145,
+                78,
+                136,
+                161,
+                176,
+                226,
+                16,
+                21,
+                62,
+                247,
+                99,
+                174,
+                43,
+                0,
+                194,
+                185,
+                61,
+                22,
+                193,
+                36,
+                210,
+                192,
+                83,
+                122,
+                16,
+                4,
+                128,
+                0,
+                0
+              ]
+            }
+          }
+        },
+        {
           "name": "systemProgram",
           "address": "11111111111111111111111111111111"
         }
@@ -1117,7 +1202,7 @@ export type OrderEscrow = {
     {
       "code": 6009,
       "name": "invalidGracePeriod",
-      "msg": "Grace period must be non-negative"
+      "msg": "Grace period must be at least 3,600 seconds"
     }
   ],
   "types": [

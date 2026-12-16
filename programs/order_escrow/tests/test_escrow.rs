@@ -54,6 +54,45 @@ fn initialize_config_rejects_negative_grace_and_foreign_treasury() {
 }
 
 #[test]
+fn req_03_refuses_grace_period_under_an_hour_at_setup() {
+    let mut e = Env::new();
+    let mut p = e.params();
+    p.grace_period_secs = 3_599;
+    let ix = e.ix_init_config(e.admin.pubkey(), p);
+    let admin = e.admin.insecure_clone();
+    assert_err(e.send(ix, &[&admin]), "InvalidGracePeriod");
+    assert!(e.svm.get_account(&config_pda()).is_none());
+}
+
+#[test]
+fn req_08_refuses_grace_period_under_an_hour_on_change() {
+    let mut e = Env::new();
+    e.init();
+    let mut p = e.params();
+    p.grace_period_secs = 3_599;
+    let ix = e.ix_update_config(e.admin.pubkey(), p, e.treasury);
+    let admin = e.admin.insecure_clone();
+    assert_err(e.send(ix, &[&admin]), "InvalidGracePeriod");
+    assert_eq!(e.config().grace_period_secs, GRACE);
+}
+
+#[test]
+fn req_50_only_the_upgrade_authority_can_set_up() {
+    let mut e = Env::new();
+    let stranger = Keypair::new();
+    e.svm.airdrop(&stranger.pubkey(), 1_000_000_000).unwrap();
+    let ix = e.ix_init_config(stranger.pubkey(), e.params());
+    assert_err(e.send(ix, &[&stranger]), "Unauthorized");
+    assert!(e.svm.get_account(&config_pda()).is_none());
+
+    // A program deployed without an upgrade authority (immutable) cannot be set up at all.
+    e.set_upgrade_authority(None);
+    let ix = e.ix_init_config(e.admin.pubkey(), e.params());
+    let admin = e.admin.insecure_clone();
+    assert_err(e.send(ix, &[&admin]), "Unauthorized");
+}
+
+#[test]
 fn update_config_is_admin_only() {
     let mut e = Env::new();
     e.init();

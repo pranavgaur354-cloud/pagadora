@@ -98,8 +98,8 @@ export class ApprovalService {
       `UPDATE approvals SET presented_at = $2, presented_wallet = $3, issued_message_hash = $4, device = $5, ip = $6 WHERE id = $1`,
       [id, this.now(), account, messageHash, ctx.userAgent ?? null, ctx.ip ?? null]);
     await this.audit("approval.presented", `approval:${id}`, ctx, { wallet: account, order_id: a.order_id });
-    const s = a.summary as { item: string; face_value_inr: number; total_usdc: string; agent: { name: string } };
-    return { transaction, message: `${s.item} ₹${s.face_value_inr} for ${s.total_usdc} USDC (requested by ${s.agent.name})` };
+    const s = a.summary as { item: string; face_value_inr: number; total_usdc: string; agent: { name: string } | null };
+    return { transaction, message: `${s.item} ₹${s.face_value_inr} for ${s.total_usdc} USDC${s.agent ? ` (requested by ${s.agent.name})` : ""}` };
   }
 
   /** In-app wallets: the app signs via Wallet Standard and hands us the tx. We only relay the tx we issued. */

@@ -1,12 +1,15 @@
-import "@fontsource-variable/hanken-grotesk";
 import "./styles.css";
 import { api, ApiError } from "./api";
 import { h, mount } from "./dom";
 import { approveView } from "./views/approve";
+import { connectView } from "./views/connect";
 import { homeView } from "./views/home";
 import { loginView } from "./views/login";
+import { shopItemView, shopView } from "./views/shop";
+import { registerMobileWallet } from "./wallet";
 
 const root = document.getElementById("app")!;
+registerMobileWallet((import.meta.env.VITE_SOLANA_CLUSTER as string | undefined) ?? "devnet");
 if ("serviceWorker" in navigator) void navigator.serviceWorker.register("/app/sw.js", { scope: "/app/" });
 
 async function route() {
@@ -20,6 +23,10 @@ async function route() {
     h("p", {}, "We keep your wallet address, KYC status (not your documents), orders and approvals, encrypted at rest. You can export or delete your data from the app. Records needed for tax and anti-money-laundering law are kept for five years."),
     h("a", { class: "button secondary", href: "/app/login" }, "Back")));
   if (!me || path === "/app/login") return loginView(root, params.get("next") ?? "/app/");
+  if (path === "/app/connect") return connectView(root);
+  if (path === "/app/shop") return shopView(root, params.get("category") ?? "");
+  const item = path.match(/^\/app\/shop\/([a-z0-9_-]{1,64})$/);
+  if (item) return shopItemView(root, item[1]!);
   return homeView(root, me);
 }
 

@@ -1,14 +1,19 @@
 import { DomainError } from "../errors.js";
 
+export const CATEGORIES = ["shopping", "food", "entertainment", "travel", "streaming"] as const;
+export type Category = (typeof CATEGORIES)[number];
+
 export interface CatalogItem {
   sku: string;
   brand: string;
-  category: "shopping" | "food" | "entertainment" | "travel";
+  category: Category;
   kind: "voucher";
   /** Allowed face values in paise. */
   denominationsPaise: bigint[];
   inStock: boolean;
   description: string;
+  /** Which supplier sells it, set by CompositeVoucherProvider. Fulfilment orders from this supplier. */
+  provider?: string;
 }
 
 /** Fulfilment partner's catalogue (spec §5.7). Xoxoday adapter lands in M5. */
@@ -37,9 +42,38 @@ export const FAKE_CATALOG: CatalogItem[] = [
   { sku: "makemytrip", brand: "MakeMyTrip", category: "travel", kind: "voucher", denominationsPaise: d(1000, 2000, 5000), inStock: true, description: "MakeMyTrip holiday and flight voucher" },
 ];
 
+/** Second stand-in supplier: subscription codes. Brands and amounts are placeholders until a real supplier confirms stock. */
+export class FakeStreamingProvider implements VoucherProvider {
+  readonly name = "fake-streaming";
+  async listCatalog(): Promise<CatalogItem[]> {
+    return [
+      { sku: "netflix", brand: "Netflix", category: "streaming", kind: "voucher", denominationsPaise: d(500, 1000), inStock: true, description: "Netflix gift code, redeem at netflix.com/redeem" },
+      { sku: "google-play", brand: "Google Play", category: "streaming", kind: "voucher", denominationsPaise: d(100, 300, 500, 1000), inStock: true, description: "Google Play code, for YouTube Premium and apps" },
+      { sku: "spotify", brand: "Spotify", category: "streaming", kind: "voucher", denominationsPaise: d(500), inStock: false, description: "Spotify Premium code" },
+    ];
+  }
+}
+
+/**
+ * Several suppliers as one catalogue, in priority order: when two sell the same sku the earlier one
+ * wins. A supplier that fails is skipped so the others keep selling; if all fail, the error surfaces.
+ */
+export class CompositeVoucherProvider implements VoucherProvider {
+  readonly name: string;
+  constructor(private readonly providers: VoucherProvider[]) {
+    this.name = providers.map((p) => p.name).join("+");
+  }
+  async listCatalog(): Promise<CatalogItem[]> {
+    const results = await Promise.allSettled(this.providers.map(async (p) => (await p.listCatalog()).map((i) => ({ ...i, provider: p.name }))));
+    if (results.every((r) => r.status === "rejected")) throw new Error(`every supplier failed (${this.name})`);
+    const seen = new Set<string>();
+    return results.flatMap((r) => (r.status === "fulfilled" ? r.value : [])).filter((i) => !seen.has(i.sku) && !!seen.add(i.sku));
+  }
+}
+
 export interface CatalogQuery {
   query?: string;
-  category?: CatalogItem["category"];
+  category?: Category;
   maxDenominationPaise?: bigint;
 }
 

@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:devnet": "DEVNET_E2E=1 vitest run test/devnet.e2e.test.ts",
     "devnet:fund-user": "tsx scripts/devnet-fund-user.ts",
-    "devnet:setup": "tsx scripts/devnet-setup.ts"
+    "devnet:setup": "tsx scripts/devnet-setup.ts",
+    "devnet:set-grace": "tsx scripts/devnet-set-grace.ts"
   },
   "dependencies": {
     "@anchor-lang/core": "1.2.2",

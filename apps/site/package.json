@@ -1,0 +1,11 @@
+{
+  "name": "@pagadora/site",
+  "private": true,
+  "description": "Pagadora's public demo site, deployed to Cloudflare Pages.",
+  "scripts": {
+    "login": "npx --yes wrangler@4.170.0 login",
+    "create-project": "cd /tmp && npx --yes wrangler@4.170.0 pages project create pagadora --production-branch main --force",
+    "deploy": "npx --yes wrangler@4.170.0 pages deploy public --project-name pagadora --branch main --commit-dirty=true",
+    "dev": "npx --yes wrangler@4.170.0 pages dev public"
+  }
+}

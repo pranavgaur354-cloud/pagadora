@@ -48,6 +48,7 @@ export async function buildPlatformApp(p: Platform, opts: { logger?: boolean } =
   registerRoutes(app, {
     db: p.db, oauth: p.oauth, siws: p.siws, sessions: p.sessions, approvals: p.approvals, baseUrl: base,
     sessionSecret: secret, vapidPublicKey: env.VAPID_PUBLIC_KEY, secureCookies: base.startsWith("https://"),
+    shop: { search: (q) => p.ports.searchCatalog(q), quote: (u, sku, v) => p.engine.quote(u, sku, v), placeOrder: (u, q, k) => p.engine.placeOrder(u, q, k) },
   });
   const mcp = registerMcp(app, {
     ports: p.ports, resource: `${base}/mcp`,
