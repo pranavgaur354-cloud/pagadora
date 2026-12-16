@@ -194,6 +194,19 @@ describe("Sign-In With Solana", () => {
     await expect(siws().verify({ address: addr, nonce: c.nonce, signature: sign(kp, c.message), consentVersion: "v" })).rejects.toThrow(/expired/);
   });
 
+  it("writes the strict SIWS format wallets check (Phantom refuses anything else)", async () => {
+    const addr = Keypair.generate().publicKey.toBase58();
+    for (let i = 0; i < 50; i++) {
+      const c = await siws().challenge(addr);
+      // EIP-4361 / SIWS: the nonce is alphanumeric, at least 8 characters.
+      expect(c.nonce).toMatch(/^[A-Za-z0-9]{8,}$/);
+      expect(c.message).toMatch(new RegExp(
+        `^pay\\.test wants you to sign in with your Solana account:\\n${addr}\\n\\n[^\\n]+\\n\\n` +
+        `URI: https://pay\\.test\\nVersion: 1\\nChain ID: devnet\\nNonce: ${c.nonce}\\n` +
+        `Issued At: \\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{3})?Z$`));
+    }
+  });
+
   it("nonces expire after five minutes", async () => {
     const kp = Keypair.generate();
     const c = await siws().challenge(kp.publicKey.toBase58());

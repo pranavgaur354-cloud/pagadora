@@ -4,7 +4,7 @@ import { PublicKey } from "@solana/web3.js";
 import type { Db } from "../db/pool.js";
 import { withTx } from "../db/pool.js";
 import { DomainError } from "../errors.js";
-import { newToken } from "./crypto.js";
+import { randomBytes } from "node:crypto";
 
 const NONCE_TTL_MS = 5 * 60_000;
 
@@ -17,7 +17,8 @@ export class SiwsService {
 
   async challenge(address: string): Promise<{ nonce: string; message: string }> {
     try { new PublicKey(address); } catch { throw new DomainError("INVALID_INPUT", "not a Solana address"); }
-    const nonce = newToken(16);
+    // SIWS (EIP-4361) nonces must be alphanumeric: Phantom refuses base64url ("-", "_").
+    const nonce = randomBytes(16).toString("hex");
     const issued = this.now();
     const message = [
       `${this.origin.host} wants you to sign in with your Solana account:`,
