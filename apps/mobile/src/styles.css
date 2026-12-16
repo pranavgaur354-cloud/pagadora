@@ -157,3 +157,15 @@ button.link.danger, .danger { color: var(--coral); }
 .fan { margin-top: 0.5rem; }
 .fan .vcard:nth-child(1) { transform: rotate(-5deg); }
 .fan .vcard:nth-child(2) { transform: rotate(3deg); }
+
+/* Shop */
+.cats { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.25rem; scrollbar-width: none; }
+.cat { width: auto; min-height: 0; flex: none; padding: 0.55rem 1rem; font-size: 0.875rem; background: var(--surface); color: var(--text-hi); }
+.cat.on { background: var(--cream); color: var(--card-ink); }
+.shop-grid { display: grid; gap: 0.9rem; }
+.shop-item { display: block; color: inherit; text-decoration: none; border-radius: var(--r-card, 1.5rem); }
+.shop-item:focus-visible { outline: 3px solid var(--mustard); outline-offset: 3px; }
+.shop-item[aria-disabled="true"] { pointer-events: none; }
+.amounts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+.amount { min-height: 3rem; background: var(--surface); color: var(--text-hi); font-variant-numeric: tabular-nums; }
+.amount.on { background: var(--mustard); color: var(--card-ink); }

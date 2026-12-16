@@ -28,14 +28,23 @@ export interface EngineDeps {
   now: () => Date;
 }
 
-/** Who is asking: the user behind the OAuth token and the agent client that holds it. */
+/**
+ * Who is asking: the user, and the agent client acting for them through an OAuth grant.
+ * The agent fields are null when the user asks for themselves in the app's shop.
+ */
 export interface Principal {
   userId: string;
-  grantId: string;
-  agentClientId: string;
-  agentName: string;
+  grantId: string | null;
+  agentClientId: string | null;
+  agentName: string | null;
   scopes: string[];
 }
+
+/** The user buying in the app, with no agent involved. */
+export const selfPrincipal = (userId: string): Principal =>
+  ({ userId, grantId: null, agentClientId: null, agentName: null, scopes: [] });
+
+const actorOf = (p: Principal) => (p.agentClientId ? `agent:${p.agentClientId}` : `user:${p.userId}`);
 
 const inr = (p: bigint) => Number(p) / 100;
 const usdc = (m: bigint) => (Number(m) / 1e6).toFixed(6);
@@ -140,14 +149,14 @@ export class OrderEngine {
          VALUES ($1,$2,$3,$4,$5) RETURNING id`, [p.userId, quoteId, p.agentClientId, p.grantId, idempotencyKey]);
       const orderId = rows[0]!.id;
       await tx.query("INSERT INTO order_events (order_id, from_status, to_status, actor, detail) VALUES ($1, NULL, 'QUOTED', $2, $3)",
-        [orderId, `agent:${p.agentClientId}`, JSON.stringify({ grant_id: p.grantId })]);
+        [orderId, actorOf(p), JSON.stringify(p.grantId ? { grant_id: p.grantId } : {})]);
 
       const summary = {
         order_id: orderId, merchant: item.brand, item: `${item.brand} voucher`, face_value_inr: inr(BigInt(q.item_inr)),
         fee_inr: inr(BigInt(q.fee_inr)), gst_inr: inr(BigInt(q.gst_inr)), tds_inr: inr(BigInt(q.tds_inr)),
         total_inr: inr(BigInt(q.gross_inr)), total_usdc: usdc(BigInt(q.total_usdc)),
         expires_at: new Date(q.expires_at).toISOString(), quote_hash: Buffer.from(q.quote_hash).toString("hex"),
-        agent: { name: p.agentName, client_id: p.agentClientId, scopes: p.scopes },
+        agent: p.agentClientId ? { name: p.agentName, client_id: p.agentClientId, scopes: p.scopes } : null,
       };
       const intentHash = createHash("sha256").update(JSON.stringify(summary)).digest();
       const a = await tx.query<{ id: string }>(
@@ -156,11 +165,11 @@ export class OrderEngine {
       return { orderId, approvalId: a.rows[0]!.id, summary };
     });
 
-    await transitionOrder(this.d.db, { orderId: approvalId.orderId, to: "PENDING_APPROVAL", actor: `agent:${p.agentClientId}`, now });
+    await transitionOrder(this.d.db, { orderId: approvalId.orderId, to: "PENDING_APPROVAL", actor: actorOf(p), now });
     await this.d.notifier.approvalRequested(p.userId, {
       id: approvalId.approvalId,
       title: `Approve ${approvalId.summary.item}`,
-      body: `₹${approvalId.summary.face_value_inr} for ${approvalId.summary.total_usdc} USDC, requested by ${p.agentName}`,
+      body: `₹${approvalId.summary.face_value_inr} for ${approvalId.summary.total_usdc} USDC${p.agentName ? `, requested by ${p.agentName}` : ""}`,
     }).catch(() => {}); // notification failure must not lose the order; the app lists pending approvals too
     return this.status(p, approvalId.orderId);
   }

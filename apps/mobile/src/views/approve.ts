@@ -49,13 +49,14 @@ export function approveView(root: HTMLElement, id: string, signedIn: boolean) {
       if (left <= 0 && a.status === "PENDING") { stop(); void load(); }
     };
 
-    const host = /^https?:/.test(s.agent.client_id) ? new URL(s.agent.client_id).host : "self-registered app";
+    const ag = s.agent;
+    const host = ag && /^https?:/.test(ag.client_id) ? new URL(ag.client_id).host : "self-registered app";
     const head = h("header", { class: "stack" },
       h("h1", { class: "title" }, a.status === "PENDING" ? "Approve" : s.item),
-      h("p", { class: "asker" }, h("span", { class: "badge", "aria-hidden": "true" }, "AI"), `${s.agent.name} asked for this`,
-        a.status === "PENDING" ? clock : null),
+      h("p", { class: "asker" }, h("span", { class: "badge", "aria-hidden": "true" }, ag ? "AI" : "You"),
+        ag ? `${ag.name} asked for this` : "You chose this in the shop", a.status === "PENDING" ? clock : null),
       a.status === "PENDING" ? bar : null,
-      h("p", { class: "muted small" }, `Agent: ${host}. Can: ${s.agent.scopes.map((x) => SCOPE_TEXT[x] ?? x).join("; ")}.`));
+      ag ? h("p", { class: "muted small" }, `Agent: ${host}. Can: ${ag.scopes.map((x) => SCOPE_TEXT[x] ?? x).join("; ")}.`) : null);
 
     const card = voucherCard({ merchant: s.merchant, sub: s.item, footLabel: "Value", footValue: inr(s.face_value_inr),
       extraClass: a.status === "REJECTED" || a.status === "EXPIRED" ? "faded" : "" });
@@ -79,8 +80,9 @@ export function approveView(root: HTMLElement, id: string, signedIn: boolean) {
       return;
     } else {
       const outcome = {
-        REJECTED: ["stamp no", "Rejected", "Nothing was paid. Your agent has been told."],
-        EXPIRED: ["stamp no", "Expired", "Nothing was paid. Ask your agent for a new quote if you still want this."],
+        REJECTED: ["stamp no", "Rejected", ag ? "Nothing was paid. Your agent has been told." : "Nothing was paid."],
+        EXPIRED: ["stamp no", "Expired", ag ? "Nothing was paid. Ask your agent for a new quote if you still want this."
+          : "Nothing was paid. Get a new price in the shop if you still want this."],
       }[a.status as "REJECTED" | "EXPIRED"];
       body = h("div", { class: "outcome" }, h("p", { class: outcome[0]! }, outcome[1]!), h("p", {}, outcome[2]!),
         h("a", { class: "button secondary", href: "/app/" }, "Back to wallet"));
@@ -113,7 +115,7 @@ function confirmedView(a: Approval, sig: string | null): Node {
       voucherCard({ merchant: s.merchant, sub: "Issuing your voucher", footLabel: "Value", footValue: inr(s.face_value_inr) }),
       h("div", { class: "tick", "aria-hidden": "true" })),
     h("h1", { class: "title" }, "Paid. It's in your wallet."),
-    h("p", { class: "lede" }, `You paid ${usdc(s.total_usdc)} USDC (${inr(s.total_inr)}) for a ${s.item}. The code arrives here and by email. Your agent has been told, but it never sees the code.`),
+    h("p", { class: "lede" }, `You paid ${usdc(s.total_usdc)} USDC (${inr(s.total_inr)}) for a ${s.item}. The code arrives here and by email.${s.agent ? " Your agent has been told, but it never sees the code." : ""}`),
     h("div", { class: "progress-block" }, h("ol", { class: "progress", "aria-label": "Payment progress" },
       h("li", { class: "done" }, h("span", { class: "mark", "aria-hidden": "true" }), h("span", {}, "Signed in your wallet")),
       h("li", { class: "done" }, h("span", { class: "mark", "aria-hidden": "true" }), h("span", {}, "Confirmed on Solana")),

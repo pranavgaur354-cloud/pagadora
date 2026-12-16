@@ -9,6 +9,7 @@ import { SESSION_COOKIE, type SessionService } from "../auth/sessions.js";
 import type { SiwsService } from "../auth/siws.js";
 import type { Db } from "../db/pool.js";
 import { DomainError } from "../errors.js";
+import { selfPrincipal, type OrderView, type Principal, type QuoteView } from "../orders/engine.js";
 import { consentPage, errorPage } from "./consent-page.js";
 
 export interface RouteDeps {
@@ -21,6 +22,12 @@ export interface RouteDeps {
   sessionSecret: string;
   vapidPublicKey?: string | undefined;
   secureCookies: boolean;
+  /** The in-app shop: the same catalogue and order engine an agent uses, asked by the user. */
+  shop: {
+    search(q: { category?: string }): Promise<unknown[]>;
+    quote(p: Principal, sku: string, faceValueInr: number): Promise<QuoteView>;
+    placeOrder(p: Principal, quoteId: string, idempotencyKey: string): Promise<OrderView>;
+  };
 }
 
 const STATUS: Record<string, number> = {
@@ -167,6 +174,23 @@ export function registerRoutes(app: FastifyInstance, d: RouteDeps) {
          FROM orders o JOIN quotes q ON q.id = o.quote_id LEFT JOIN agent_clients ac ON ac.id = o.agent_client_id
         WHERE o.user_id = $1 ORDER BY o.created_at DESC LIMIT 50`, [uid(req)]);
     return rows;
+  });
+
+  // ---------- shop: the user browses and buys without an agent ----------
+  const CATEGORY = z.enum(["shopping", "food", "entertainment", "travel"]);
+  app.get("/api/catalog", { preHandler: requireUser }, async (req) => {
+    const { category } = z.object({ category: CATEGORY.optional() }).parse(req.query);
+    return d.shop.search(category ? { category } : {});
+  });
+  app.post("/api/shop/quote", { preHandler: requireUser }, async (req) => {
+    const b = z.object({ sku: z.string().min(1).max(64), face_value_inr: z.number() }).parse(req.body);
+    return d.shop.quote(selfPrincipal(uid(req)), b.sku, b.face_value_inr);
+  });
+  app.post("/api/shop/orders", { preHandler: requireUser }, async (req) => {
+    const b = z.object({ quote_id: z.uuid(), idempotency_key: z.string() }).parse(req.body);
+    const order = await d.shop.placeOrder(selfPrincipal(uid(req)), b.quote_id, b.idempotency_key);
+    const { rows } = await d.db.query<{ id: string }>("SELECT id FROM approvals WHERE order_id = $1", [order.order_id]);
+    return { ...order, approval_id: rows[0]?.id ?? null };
   });
 
   app.get("/api/agents", { preHandler: requireUser }, async (req) => d.oauth.listGrants(uid(req)));

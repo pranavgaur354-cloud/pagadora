@@ -17,6 +17,7 @@ export async function homeView(root: HTMLElement, me: Me) {
   mount(root, h("main", { class: "page" },
     h("header", { class: "bar" }, h("h1", { class: "title" }, "Wallet"),
       h("button", { class: "link", onclick: async () => { await api.logout(); location.assign("/app/login"); } }, "Sign out")),
+    h("a", { class: "button", href: "/app/shop" }, "Browse vouchers"),
     me.kyc_status !== "VERIFIED" ? h("p", { class: "notice" }, "Finish KYC before your agent can buy anything. (KYC opens in the next release.)") : null,
     ...(pending.length ? pending.map(requestCard)
       : [h("p", { class: "muted" }, "Nothing to approve. When your agent asks to buy something, it shows up here and in your notifications.")]),
@@ -35,7 +36,7 @@ export async function homeView(root: HTMLElement, me: Me) {
 function requestCard(a: Approval) {
   const s = a.summary;
   return h("a", { class: "request-card", href: `/app/approve/${a.id}` },
-    h("p", { class: "who" }, h("span", { class: "badge", "aria-hidden": "true" }, "AI"), `${s.agent.name} wants to buy`),
+    h("p", { class: "who" }, h("span", { class: "badge", "aria-hidden": "true" }, s.agent ? "AI" : "You"), s.agent ? `${s.agent.name} wants to buy` : "You started this in the shop"),
     h("p", { class: "item" }, s.item),
     h("span", { class: "row" }, h("span", { class: "num" }, `${usdc(s.total_usdc)} USDC · ${inr(s.total_inr)}`), h("span", { class: "go" }, "Review")));
 }
