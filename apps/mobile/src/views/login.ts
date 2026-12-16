@@ -1,6 +1,7 @@
 import { api } from "../api";
 import { voucherCard } from "../card";
 import { h, mount } from "../dom";
+import { walletLabel } from "../format";
 import { connect, onWalletsChanged, signMessage, solanaWallets, walletBrowseLinks } from "../wallet";
 
 const CONSENT_VERSION = "2026-12";
@@ -14,7 +15,9 @@ export function loginView(root: HTMLElement, next: string) {
     const choices = wallets.length
       ? h("div", { class: "stack" }, ...wallets.map((w) =>
           h("button", { class: "wallet", onclick: () => signIn(w) },
-            h("img", { src: w.icon, alt: "", width: "28", height: "28" }), `Sign in with ${w.name}`)))
+            h("img", { src: w.icon, alt: "", width: "28", height: "28" }), `Sign in with ${walletLabel(w.name)}`)),
+          ...(wallets.some((w) => w.name === "Mobile Wallet Adapter")
+            ? walletBrowseLinks(location.href).map((l) => h("a", { class: "button secondary", href: l.href }, `Or open in ${l.name}`)) : []))
       : h("div", { class: "stack" },
           h("p", { class: "muted" }, "No wallet found in this browser. Open Pagadora inside your wallet app:"),
           ...walletBrowseLinks(location.href).map((l) => h("a", { class: "button secondary", href: l.href }, `Open in ${l.name}`)));

@@ -1,7 +1,23 @@
 import { getWallets } from "@wallet-standard/app";
 import type { Wallet, WalletAccount } from "@wallet-standard/base";
 import { SolanaSignMessage, SolanaSignTransaction, type SolanaSignMessageFeature, type SolanaSignTransactionFeature } from "@solana/wallet-standard-features";
+import { registerMwa, createDefaultAuthorizationCache, createDefaultChainSelector, createDefaultWalletNotFoundHandler } from "@solana-mobile/wallet-standard-mobile";
 import bs58 from "bs58";
+
+/**
+ * Android Chrome (and an installed Pagadora app) has no wallet inside the page. Solana's Mobile
+ * Wallet Adapter registers one that hands signing to the Phantom/Solflare app on the phone and
+ * comes back. It registers only where it works: on Android, outside wallet in-app browsers.
+ */
+export function registerMobileWallet(cluster: string) {
+  registerMwa({
+    appIdentity: { name: "Pagadora", uri: location.origin, icon: "app/icon.svg" },
+    authorizationCache: createDefaultAuthorizationCache(),
+    chains: [`solana:${cluster}` as `${string}:${string}`],
+    chainSelector: createDefaultChainSelector(),
+    onWalletNotFound: createDefaultWalletNotFoundHandler(),
+  });
+}
 
 /** Wallets the browser exposes via Wallet Standard (Phantom, Solflare, Backpack… or their in-app browsers). */
 export function solanaWallets(): Wallet[] {
@@ -32,6 +48,8 @@ export async function signMessage(w: Wallet, account: WalletAccount, message: st
 export const canSignTransaction = (w: Wallet) => SolanaSignTransaction in w.features;
 
 export async function signTransaction(w: Wallet, account: WalletAccount, txBase64: string, cluster: string): Promise<string> {
+  // Checked again after connect: Mobile Wallet Adapter drops this feature if the wallet app can't sign without sending.
+  if (!canSignTransaction(w)) throw new Error("This wallet app can't sign the payment for us to send. Try Phantom or Solflare.");
   const f = w.features[SolanaSignTransaction] as SolanaSignTransactionFeature[typeof SolanaSignTransaction];
   const bytes = Uint8Array.from(atob(txBase64), (c) => c.charCodeAt(0));
   const [out] = await f.signTransaction({ account, transaction: bytes, chain: `solana:${cluster}` as `${string}:${string}` });

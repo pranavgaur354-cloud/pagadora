@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brandStyle, countdown, merchantName, inr, shortAddr, solanaPayLink, usdc } from "./format";
+import { brandStyle, countdown, merchantName, walletLabel, inr, shortAddr, solanaPayLink, usdc } from "./format";
 
 describe("format", () => {
   it("formats INR with Indian grouping", () => {
@@ -40,5 +40,12 @@ describe("merchantName", () => {
     expect(merchantName("amazon-pay")).toBe("Amazon Pay");
     expect(merchantName("swiggy")).toBe("Swiggy");
     expect(merchantName("big-basket")).toBe("Big Basket");
+  });
+});
+
+describe("walletLabel", () => {
+  it("calls Mobile Wallet Adapter 'your wallet app' and keeps real wallet names", () => {
+    expect(walletLabel("Mobile Wallet Adapter")).toBe("your wallet app");
+    expect(walletLabel("Phantom")).toBe("Phantom");
   });
 });

@@ -4,8 +4,10 @@ import { h, mount } from "./dom";
 import { approveView } from "./views/approve";
 import { homeView } from "./views/home";
 import { loginView } from "./views/login";
+import { registerMobileWallet } from "./wallet";
 
 const root = document.getElementById("app")!;
+registerMobileWallet((import.meta.env.VITE_SOLANA_CLUSTER as string | undefined) ?? "devnet");
 if ("serviceWorker" in navigator) void navigator.serviceWorker.register("/app/sw.js", { scope: "/app/" });
 
 async function route() {

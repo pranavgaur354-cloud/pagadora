@@ -1,7 +1,7 @@
 import QRCode from "qrcode";
 import { api, ApiError, type Approval } from "../api";
 import { h, mount } from "../dom";
-import { countdown, inr, SCOPE_TEXT, solanaPayLink, usdc } from "../format";
+import { countdown, inr, SCOPE_TEXT, solanaPayLink, usdc, walletLabel } from "../format";
 import { voucherCard } from "../card";
 import { slideToConfirm } from "../slide";
 import { canSignTransaction, connect, signTransaction, solanaWallets } from "../wallet";
@@ -159,7 +159,7 @@ function pendingActions(a: Approval, signedIn: boolean, reload: () => void, onSu
         : `Not approved: ${(e as Error).message}`;
     }
   };
-  const sliders = inWallet.map((w) => slideToConfirm(inWallet.length > 1 ? `Slide to approve with ${w.name}` : "Slide to approve in wallet", approveWith(w)));
+  const sliders = inWallet.map((w) => slideToConfirm(inWallet.length > 1 ? `Slide to approve with ${walletLabel(w.name)}` : "Slide to approve in wallet", approveWith(w)));
   const signHere: HTMLElement[] = sliders;
 
   const reject = signedIn ? h("button", { class: "reject", onclick: async () => {

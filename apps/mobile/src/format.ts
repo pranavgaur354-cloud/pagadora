@@ -49,3 +49,6 @@ export function brandStyle(merchant: string): BrandStyle {
 const NAMES: Record<string, string> = { "amazon-pay": "Amazon Pay", bookmyshow: "BookMyShow", makemytrip: "MakeMyTrip" };
 /** "amazon-pay" → "Amazon Pay"; unknown skus are title-cased. */
 export const merchantName = (sku: string) => NAMES[sku] ?? sku.split(/[-_]/).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+
+/** What the user sees for a wallet. Solana's Mobile Wallet Adapter opens whichever wallet app is installed. */
+export const walletLabel = (name: string) => (name === "Mobile Wallet Adapter" ? "your wallet app" : name);
