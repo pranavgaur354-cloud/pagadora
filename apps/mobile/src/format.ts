@@ -52,3 +52,6 @@ export const merchantName = (sku: string) => NAMES[sku] ?? sku.split(/[-_]/).map
 
 /** What the user sees for a wallet. Solana's Mobile Wallet Adapter opens whichever wallet app is installed. */
 export const walletLabel = (name: string) => (name === "Mobile Wallet Adapter" ? "your wallet app" : name);
+
+/** The one-line Claude Code setup (docs: code.claude.com/docs/en/mcp). */
+export const claudeCodeCommand = (name: string, url: string) => `claude mcp add --transport http ${name} ${url}`;

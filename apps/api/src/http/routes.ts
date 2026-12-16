@@ -176,6 +176,9 @@ export function registerRoutes(app: FastifyInstance, d: RouteDeps) {
     return rows;
   });
 
+  /** Where an agent connects. Built from PUBLIC_BASE_URL: the address Claude's cloud must reach, whatever host the app was opened on. */
+  app.get("/api/connect", async () => ({ mcp_url: `${d.baseUrl}/mcp`, server_name: "pagadora" }));
+
   // ---------- shop: the user browses and buys without an agent ----------
   const CATEGORY = z.enum(["shopping", "food", "entertainment", "travel"]);
   app.get("/api/catalog", { preHandler: requireUser }, async (req) => {

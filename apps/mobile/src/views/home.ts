@@ -29,7 +29,8 @@ export async function homeView(root: HTMLElement, me: Me) {
     orders.length ? h("ul", { class: "list" }, ...orders.map(orderRow)) : h("p", { class: "muted" }, "No orders yet."),
     h("h2", {}, "Connected agents"),
     agents.length ? h("div", { class: "stack" }, ...agents.map((a) => agentCard(a, root, me)))
-      : h("p", { class: "muted" }, "None yet. Add Pagadora as an MCP server in your agent, then sign in here when it asks."),
+      : h("p", { class: "muted" }, "None yet. Connect Claude or another AI agent, then ask it to buy vouchers for you."),
+    h("a", { class: "button secondary", href: "/app/connect" }, agents.length ? "Connect another agent" : "Connect an agent"),
     h("p", { class: "muted small" }, `Wallet ${me.wallets.filter(Boolean).map(shortAddr).join(", ")}`)));
 }
 

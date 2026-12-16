@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { brandStyle, countdown, merchantName, walletLabel, inr, shortAddr, solanaPayLink, usdc } from "./format";
+import { brandStyle, claudeCodeCommand, countdown, merchantName, walletLabel, inr, shortAddr, solanaPayLink, usdc } from "./format";
 
 describe("format", () => {
   it("formats INR with Indian grouping", () => {
@@ -47,5 +47,11 @@ describe("walletLabel", () => {
   it("calls Mobile Wallet Adapter 'your wallet app' and keeps real wallet names", () => {
     expect(walletLabel("Mobile Wallet Adapter")).toBe("your wallet app");
     expect(walletLabel("Phantom")).toBe("Phantom");
+  });
+});
+
+describe("claudeCodeCommand", () => {
+  it("adds the server over HTTP under its name", () => {
+    expect(claudeCodeCommand("pagadora", "https://x.example/mcp")).toBe("claude mcp add --transport http pagadora https://x.example/mcp");
   });
 });

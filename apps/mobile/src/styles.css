@@ -169,3 +169,20 @@ button.link.danger, .danger { color: var(--coral); }
 .amounts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
 .amount { min-height: 3rem; background: var(--surface); color: var(--text-hi); font-variant-numeric: tabular-nums; }
 .amount.on { background: var(--mustard); color: var(--card-ink); }
+
+/* Connect an agent */
+.limits { padding: 0.9rem 1.1rem; display: grid; gap: 0.5rem; }
+.limits p { margin: 0; color: var(--text-lo); }
+.limits strong { color: var(--text-hi); }
+.step-row { display: grid; grid-template-columns: 2rem 1fr; gap: 0.75rem; align-items: start; }
+.step-n { width: 2rem; height: 2rem; border-radius: 50%; background: var(--surface); display: grid; place-items: center; font-weight: 700; }
+.step-row p { margin: 0.2rem 0 0; }
+.stack-s { display: grid; gap: 0.6rem; min-width: 0; }
+.copy-box { display: flex; align-items: center; gap: 0.5rem; background: var(--surface); border-radius: 14px; padding: 0.6rem 0.6rem 0.6rem 0.85rem; }
+.copy-box code { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 0.8125rem; color: var(--text-hi); }
+.copy-box .copy { flex: none; background: var(--cream); color: var(--card-ink); }
+.waiting, .connected { display: flex; align-items: center; gap: 0.6rem; margin: 0; padding: 0.85rem 1rem; border-radius: var(--r-panel); background: var(--surface); }
+.connected { background: var(--mint); color: var(--card-ink); font-weight: 600; }
+.spinner { width: 1rem; height: 1rem; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--lavender); animation: spin 0.9s linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; border-top-color: var(--line); } }

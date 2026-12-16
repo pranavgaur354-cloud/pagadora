@@ -48,6 +48,7 @@ export const api = {
   shopQuote: (sku: string, faceValueInr: number) => req<Quote>("/api/shop/quote", post({ sku, face_value_inr: faceValueInr })),
   shopOrder: (quoteId: string, idempotencyKey: string) =>
     req<{ order_id: string; approval_id: string }>("/api/shop/orders", post({ quote_id: quoteId, idempotency_key: idempotencyKey })),
+  connectInfo: () => req<{ mcp_url: string; server_name: string }>("/api/connect"),
   pushKey: () => req<{ publicKey: string | null }>("/api/push/key"),
   subscribePush: (s: PushSubscriptionJSON) => req("/api/push/subscribe", post(s)),
 };
