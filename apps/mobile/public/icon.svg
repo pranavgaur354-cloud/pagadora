@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#1B1F3B"/><path d="M150 140h212v232l-35-22-35 22-36-22-35 22-36-22-35 22z" fill="#EEF1F6"/><path d="M196 214h120M196 258h120M196 302h72" stroke="#1B1F3B" stroke-width="18" stroke-linecap="round"/><circle cx="330" cy="318" r="44" fill="#0F7B5F"/><path d="m311 318 13 13 25-27" stroke="#fff" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs><clipPath id="t"><rect width="512" height="512" rx="116"/></clipPath></defs>
+  <g clip-path="url(#t)">
+    <rect width="512" height="512" fill="#1E1B16"/>
+    <g transform="rotate(-12 256 190)">
+      <rect x="128" y="96" width="256" height="160" rx="24" fill="#F2B544"/>
+      <rect x="158" y="136" width="46" height="36" rx="8" fill="#1E1B16"/>
+      <rect x="158" y="200" width="104" height="13" rx="6.5" fill="#1E1B16" opacity=".45"/>
+    </g>
+    <path d="M-20 420 C 60 420 110 400 160 372 L 300 372 Q 330 372 330 396 Q 330 420 300 420 L 230 420 L 330 420 L 420 352 Q 448 332 466 356 Q 482 378 456 402 L 360 488 Q 340 506 300 506 L -20 506 Z" fill="#F6F2EA"/>
+    <path d="M232 420 L 300 420" stroke="#1E1B16" stroke-width="10" stroke-linecap="round" fill="none"/>
+  </g>
+</svg>
