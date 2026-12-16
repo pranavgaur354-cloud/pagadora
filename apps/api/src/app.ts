@@ -49,10 +49,13 @@ export async function buildPlatformApp(p: Platform, opts: { logger?: boolean } =
     db: p.db, oauth: p.oauth, siws: p.siws, sessions: p.sessions, approvals: p.approvals, baseUrl: base,
     sessionSecret: secret, vapidPublicKey: env.VAPID_PUBLIC_KEY, secureCookies: base.startsWith("https://"),
   });
-  registerMcp(app, {
+  const mcp = registerMcp(app, {
     ports: p.ports, resource: `${base}/mcp`,
     resourceMetadataUrl: `${base}/.well-known/oauth-protected-resource/mcp`, allowedOrigins: [base],
   });
+  // Push approve / reject / expire to agents subscribed to the order (they can also poll).
+  const stop = p.approvals.onDecision((d) => mcp.orderUpdated(d.orderId));
+  app.addHook("onClose", async () => { stop(); });
 
   const dist = env.MOBILE_DIST ?? path.resolve(import.meta.dirname, "../../mobile/dist");
   if (existsSync(dist)) {

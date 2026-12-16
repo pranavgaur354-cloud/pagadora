@@ -44,3 +44,17 @@ One origin means one tunnel/cert, same-site cookies and a Solana Pay URL on the 
 React Native can replace it later; the API it uses (`/api/*`, `/pay/*`) stays the same.
 Approval links are capability URLs: anyone with the link can view the receipt, but only the
 user's linked wallet can get the transaction to sign.
+
+## D11 (2026-12-15): Agents hear about approval decisions through MCP resource subscriptions
+Each order is the MCP resource `pagadora://orders/{order_id}`. `create_order` returns its
+`resource_uri`; the agent subscribes with `subscriptions/listen` (MCP 2026-07-28) and gets
+`notifications/resources/updated` when the user approves (escrow funded), rejects, or the request
+expires. The notification carries only the URI; the agent re-reads the resource to see the new
+status, and that read is authorised like `get_order_status`.
+- The SDK delivers an event to every stream that named the URI, so `/mcp` checks every URI in a
+  listen request belongs to the token's user (and that the token has `orders:create`) before the
+  SDK sees it. Unknown and foreign orders get the same "order not found".
+- Events fire from `ApprovalService.onDecision`, only after the decision is committed. A failing
+  listener never undoes a decision.
+- Rejected: webhooks to the agent (not MCP; most agents can't receive HTTP) and MCP tasks
+  (heavier, needs a task store). Polling `get_order_status` stays for clients that can't subscribe.

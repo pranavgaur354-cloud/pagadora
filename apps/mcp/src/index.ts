@@ -2,8 +2,9 @@ import { Readable } from "node:stream";
 import type { FastifyInstance } from "fastify";
 import { createMcpHandler, type AuthInfo } from "@modelcontextprotocol/server";
 import type { PlatformPorts, VerifiedToken } from "./ports.js";
-import { buildServer } from "./tools.js";
+import { buildServer, orderIdFromUri, orderUri } from "./tools.js";
 
+export { orderUri, orderIdFromUri, ORDER_URI_PREFIX } from "./tools.js";
 export type { PlatformPorts, Principal, VerifiedToken, CodedError } from "./ports.js";
 
 export interface McpPluginOptions {
@@ -16,6 +17,14 @@ export interface McpPluginOptions {
   allowedOrigins: string[];
   /** Requests per minute per access token. */
   perTokenPerMinute?: number;
+  /** Most order URIs one subscriptions/listen request may name. */
+  maxOrdersPerListen?: number;
+}
+
+/** What the platform calls to push events to connected agents. */
+export interface McpNotifier {
+  /** Tell agents subscribed to this order that it changed; they re-read it to see how. */
+  orderUpdated(orderId: string): void;
 }
 
 /** Fixed-window limiter keyed by token; enough for one instance. Redis-backed in M7. */
@@ -29,7 +38,29 @@ function limiter(perMinute: number) {
   };
 }
 
-export function registerMcp(app: FastifyInstance, o: McpPluginOptions) {
+/**
+ * The SDK delivers a resource-updated event to every open stream that named the URI, so
+ * ownership has to be checked here, before the listen request reaches it. Returns an error
+ * message, or null if every URI is one of this user's orders and the token may read orders.
+ */
+async function checkListen(body: unknown, t: VerifiedToken, ports: PlatformPorts, max: number): Promise<string | null> {
+  const uris = (body as { params?: { notifications?: { resourceSubscriptions?: unknown } } })?.params?.notifications?.resourceSubscriptions;
+  if (uris === undefined) return null;
+  if (!Array.isArray(uris)) return "resourceSubscriptions must be an array";
+  if (uris.length === 0) return null;
+  if (!t.scopes.includes("orders:create")) return "this agent was not granted orders:create";
+  if (uris.length > max) return `subscribe to at most ${max} orders at once`;
+  for (const uri of uris) {
+    const id = typeof uri === "string" ? orderIdFromUri(uri) : null;
+    if (!id) return `not a Pagadora order URI: ${String(uri).slice(0, 100)}`;
+    // getOrderStatus only finds the token user's own orders; same message either way so ids can't be probed.
+    const owned = await ports.getOrderStatus(t, id).then(() => true, (e) => { if (ports.isCodedError(e)) return false; throw e; });
+    if (!owned) return `order not found: ${uri}`;
+  }
+  return null;
+}
+
+export function registerMcp(app: FastifyInstance, o: McpPluginOptions): McpNotifier {
   const challenge = (error?: string, scope?: string) =>
     `Bearer resource_metadata="${o.resourceMetadataUrl}"` + (error ? `, error="${error}"` : "") + (scope ? `, scope="${scope}"` : "");
   const allow = limiter(o.perTokenPerMinute ?? 60);
@@ -61,6 +92,12 @@ export function registerMcp(app: FastifyInstance, o: McpPluginOptions) {
     }
     if (!allow(verified.grantId)) return reply.code(429).header("retry-after", "60").send({ error: "rate_limited" });
 
+    const body = req.body as { method?: unknown; id?: unknown } | null;
+    if (body?.method === "subscriptions/listen") {
+      const refused = await checkListen(body, verified, o.ports, o.maxOrdersPerListen ?? 20);
+      if (refused) return reply.code(400).send({ jsonrpc: "2.0", id: body.id ?? null, error: { code: -32602, message: refused } });
+    }
+
     const authInfo: AuthInfo = {
       token, clientId: verified.clientId, scopes: verified.scopes, expiresAt: verified.expiresAt,
       resource: new URL(verified.resource), extra: { principal: verified },
@@ -78,4 +115,9 @@ export function registerMcp(app: FastifyInstance, o: McpPluginOptions) {
     // Stream through so SSE responses are not buffered.
     return reply.send(res.body ? Readable.fromWeb(res.body as import("node:stream/web").ReadableStream) : null);
   });
+
+  // Open listen streams would otherwise hold the server open on shutdown.
+  app.addHook("onClose", async () => { await handler.close(); });
+
+  return { orderUpdated: (orderId) => handler.notify.resourceUpdated(orderUri(orderId)) };
 }
