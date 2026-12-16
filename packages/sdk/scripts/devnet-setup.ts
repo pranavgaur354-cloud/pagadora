@@ -26,7 +26,7 @@ const treasury = await createAccount(conn, k.admin, usdcMint, vaultOwner, Keypai
 await send(conn, [await client.initializeConfigIx({
   admin: k.admin.publicKey, usdcMint, treasury,
   settleAuthority: k.settle.publicKey, quoteSigner: k.quoter.publicKey,
-  gracePeriodSecs: 10, // short on devnet so the expiry test is quick; production uses hours
+  gracePeriodSecs: 3_600, // program minimum (REQ-03); the devnet expiry test then waits an hour
 })], [k.admin]);
 
 writeState({ programId: PROGRAM_ID.toBase58(), usdcMint: usdcMint.toBase58(), treasury: treasury.toBase58(), vaultOwner: vaultOwner.toBase58(), erRpc: ER_RPC });

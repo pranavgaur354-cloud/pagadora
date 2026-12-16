@@ -20,6 +20,6 @@ pub enum EscrowError {
     WrongTreasury,
     #[msg("Refund destination is not owned by the order's user")]
     WrongRefundDestination,
-    #[msg("Grace period must be non-negative")]
+    #[msg("Grace period must be at least 3,600 seconds")]
     InvalidGracePeriod,
 }

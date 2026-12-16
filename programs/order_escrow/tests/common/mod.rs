@@ -17,6 +17,7 @@ use solana_transaction::versioned::VersionedTransaction;
 pub const DECIMALS: u8 = 6;
 pub const GRACE: i64 = 3_600;
 pub const NOW: i64 = 1_797_000_000;
+pub const BPF_UPGRADEABLE: Pubkey = anchor_lang::solana_program::bpf_loader_upgradeable::ID;
 
 pub struct Env {
     pub svm: LiteSVM,
@@ -55,11 +56,30 @@ impl Env {
             mint: Pubkey::new_unique(), treasury: Pubkey::new_unique(), user_token: Pubkey::new_unique(),
         };
         env.set_clock(NOW);
+        let admin_key = env.admin.pubkey();
+        env.set_upgrade_authority(Some(admin_key));
         env.put_mint(env.mint);
         let vault_owner = Pubkey::new_unique(); // stands in for the Squads vault
         env.put_token_account(env.treasury, env.mint, vault_owner, 0);
         env.put_token_account(env.user_token, env.mint, env.user.pubkey(), 100_000_000);
         env
+    }
+
+    /// The program's data account under the upgradeable loader (seeds [program_id]).
+    pub fn program_data() -> Pubkey {
+        Pubkey::find_program_address(&[order_escrow::id().as_ref()], &BPF_UPGRADEABLE).0
+    }
+
+    /// add_program deploys with no upgrade authority; tests deploy as `admin`, like devnet.
+    /// ProgramData layout: u32 tag, u64 slot, Option<Pubkey> (1-byte tag + 32 bytes).
+    pub fn set_upgrade_authority(&mut self, authority: Option<Pubkey>) {
+        let key = Self::program_data();
+        let mut acc = self.svm.get_account(&key).unwrap();
+        match authority {
+            Some(a) => { acc.data[12] = 1; acc.data[13..45].copy_from_slice(a.as_ref()); }
+            None => { acc.data[12] = 0; acc.data[13..45].fill(0); }
+        }
+        self.svm.set_account(key, acc).unwrap();
     }
 
     pub fn set_clock(&mut self, unix: i64) {
@@ -129,6 +149,7 @@ impl Env {
             &order_escrow::instruction::InitializeConfig { params }.data(),
             order_escrow::accounts::InitializeConfig {
                 admin, config: config_pda(), usdc_mint: self.mint, treasury: self.treasury,
+                program: order_escrow::id(), program_data: Self::program_data(),
                 system_program: system_program::ID,
             }.to_account_metas(None),
         )

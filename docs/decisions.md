@@ -58,3 +58,16 @@ status, and that read is authorised like `get_order_status`.
   listener never undoes a decision.
 - Rejected: webhooks to the agent (not MCP; most agents can't receive HTTP) and MCP tasks
   (heavier, needs a task store). Polling `get_order_status` stays for clients that can't subscribe.
+
+## D12 (2026-12-16): One-hour minimum grace period; setup only by the upgrade authority
+From the capstone program-specification red team (RT-01, RT-02), decided by the team.
+- `initialize_config` and `update_config` refuse a grace period under 3,600 seconds
+  (`MIN_GRACE_PERIOD_SECS`, REQ-03, REQ-08). Anyone may expire an order that is still Fulfilling
+  once the deadline passes, so a grace period shorter than fulfilment would let a user reclaim
+  USDC for a voucher that was delivered but not yet marked Fulfilled. Removing Fulfilling →
+  Expired instead would let a stalled platform lock funds forever.
+- `initialize_config` checks the program's ProgramData account: the signer must be the upgrade
+  authority (REQ-50). Before, anyone could set the program up first with their own keys and
+  treasury between deploy and setup. An immutable program (no upgrade authority) cannot be set up.
+- The devnet program and its config predate this (10-second grace). Redeploying needs a new
+  config or `update_config` to 3,600s; the devnet expiry test then waits an hour.

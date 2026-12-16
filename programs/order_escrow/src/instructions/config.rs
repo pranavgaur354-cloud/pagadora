@@ -1,4 +1,5 @@
 use anchor_lang::prelude::*;
+use anchor_lang::solana_program::bpf_loader_upgradeable;
 use anchor_spl::token::{Mint, TokenAccount};
 
 use crate::{constants::*, error::EscrowError, state::Config};
@@ -10,6 +11,8 @@ pub struct ConfigParams {
     pub grace_period_secs: i64,
 }
 
+/// Only the program's upgrade authority may set it up (REQ-50), so nobody can front-run the
+/// deployer between deploy and setup (red team RT-02).
 #[derive(Accounts)]
 pub struct InitializeConfig<'info> {
     #[account(mut)]
@@ -19,11 +22,16 @@ pub struct InitializeConfig<'info> {
     pub usdc_mint: Account<'info, Mint>,
     #[account(token::mint = usdc_mint)]
     pub treasury: Account<'info, TokenAccount>,
+    #[account(constraint = program.programdata_address()? == Some(program_data.key()) @ EscrowError::Unauthorized)]
+    pub program: Program<'info, crate::program::OrderEscrow>,
+    #[account(seeds = [crate::ID.as_ref()], bump, seeds::program = bpf_loader_upgradeable::ID,
+              constraint = program_data.upgrade_authority_address == Some(admin.key()) @ EscrowError::Unauthorized)]
+    pub program_data: Account<'info, ProgramData>,
     pub system_program: Program<'info, System>,
 }
 
 pub fn handle_initialize_config(ctx: Context<InitializeConfig>, params: ConfigParams) -> Result<()> {
-    require!(params.grace_period_secs >= 0, EscrowError::InvalidGracePeriod);
+    require!(params.grace_period_secs >= MIN_GRACE_PERIOD_SECS, EscrowError::InvalidGracePeriod);
     ctx.accounts.config.set_inner(Config {
         admin: ctx.accounts.admin.key(),
         settle_authority: params.settle_authority,
@@ -47,7 +55,7 @@ pub struct UpdateConfig<'info> {
 }
 
 pub fn handle_update_config(ctx: Context<UpdateConfig>, params: ConfigParams) -> Result<()> {
-    require!(params.grace_period_secs >= 0, EscrowError::InvalidGracePeriod);
+    require!(params.grace_period_secs >= MIN_GRACE_PERIOD_SECS, EscrowError::InvalidGracePeriod);
     let c = &mut ctx.accounts.config;
     c.settle_authority = params.settle_authority;
     c.quote_signer = params.quote_signer;
