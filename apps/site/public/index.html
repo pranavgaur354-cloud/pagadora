@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pagadora demo</title>
+<meta name="claude:search" content="A one-page demo site for Pagadora, a capstone project where an AI agent requests Indian rupee vouchers and the user approves the USDC payment on Solana from their phone. Visitors step through the phone app screen by screen, watch a one-minute demo video, and read how the escrow program and MagicBlock rollup work. Dark page with mustard accents and colourful voucher cards, like a product landing page.">
+<meta name="description" content="Your AI agent shops. You approve on your phone. A capstone prototype: USDC on Solana in, rupee vouchers out, held in an on-chain escrow until delivery.">
+<meta property="og:title" content="Pagadora">
+<meta property="og:description" content="Your AI agent shops. You approve on your phone. USDC on Solana in, rupee vouchers out.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#141416">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141416;--card:#1f1f23;--line:#2e2e33;--ink:#f6f2ea;--mute:#a19d95;--gold:#f2b544;--coral:#f4a48c;--mint:#a8d8b9;--lav:#a99bf0;--sky:#a8d1f0;--dark:#1e1b16}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Outfit",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+img,video{max-width:100%;display:block}
+h1,h2,h3{margin:0;line-height:1.05;letter-spacing:-.02em}
+h1{font-size:clamp(38px,5.6vw,60px);font-weight:700}
+h2{font-size:clamp(30px,3.8vw,44px);font-weight:700;margin-bottom:14px}
+h3{font-size:20px;font-weight:600;margin-bottom:6px}
+p{margin:0 0 12px}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;overflow-wrap:anywhere}
+.band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.lede{color:var(--mute);font-size:19px;max-width:60ch}
+.mute{color:var(--mute)}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;text-decoration:none;border:0;font:inherit;font-weight:600;cursor:pointer}
+.btn.gold{background:var(--gold);color:var(--dark)}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+nav{position:sticky;top:0;z-index:5;background:rgba(20,20,22,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:22px;min-height:64px;flex-wrap:wrap;padding-inline:max(5vw,16px);max-width:none}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;text-decoration:none;margin-right:auto}
+.mark{width:30px;height:30px;display:block}
+nav .links{display:flex;gap:20px;flex-wrap:wrap}
+nav .links a{text-decoration:none;color:var(--mute)}
+nav .links a:hover{color:var(--ink)}
+
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(28px,5vw,72px);align-items:center}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 22px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:6px 12px;border-radius:999px;background:var(--card);color:var(--mute);font-size:14px}
+
+.phone-area{display:grid;justify-items:center;gap:16px}
+.phone{width:min(300px,78vw);aspect-ratio:300/620;border-radius:46px;padding:10px;background:#0a0a0c;box-shadow:0 0 0 2px #3b3b42,0 40px 80px rgba(0,0,0,.55);position:relative}
+.screen{width:100%;height:100%;border-radius:37px;overflow:hidden;background:#18181b;position:relative}
+.screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transition:opacity .35s}
+.screen img.on{opacity:1}
+.island{position:absolute;top:16px;left:50%;width:86px;height:24px;margin-left:-43px;border-radius:14px;background:#000;z-index:2}
+.steps{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:380px}
+.steps button{min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;border:0;background:var(--card);color:var(--mute);font:inherit;font-size:15px;cursor:pointer}
+.steps button[aria-pressed=true]{background:var(--gold);color:var(--dark);font-weight:600}
+.cap{min-height:78px;max-width:360px;text-align:center}
+.cap b{display:block;font-size:18px}
+.cap span{color:var(--mute);font-size:15px}
+
+.video{background:#0e0e10}
+.video .grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,4vw,56px);align-items:center}
+.video video{width:100%;border-radius:22px;background:#000;aspect-ratio:4/3}
+ol.flowlist{margin:16px 0 0;padding-left:22px;color:var(--mute)}
+ol.flowlist li{margin-bottom:4px}
+
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:28px}
+.flow div{background:var(--card);border-radius:20px;padding:20px 18px;display:flex;flex-direction:column}
+.flow .n{width:36px;height:36px;border-radius:50%;background:var(--gold);color:var(--dark);display:grid;place-items:center;font-weight:700;margin-bottom:14px}
+.flow p{color:var(--mute);font-size:15px;flex:1}
+.flow code{color:var(--gold)}
+
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
+.tile{border-radius:24px;padding:26px;color:var(--dark)}
+.tile small{display:block;font-size:14px;opacity:.75;margin-bottom:4px}
+.tile p{margin:8px 0 0}
+.lav{background:var(--lav)}.gold-bg{background:var(--gold)}.mint{background:var(--mint)}.coral{background:var(--coral)}.sky{background:var(--sky)}
+
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:28px 0 20px}
+.stats div{background:var(--card);border-radius:20px;padding:20px}
+.stats b{display:block;font-size:clamp(40px,5vw,60px);line-height:1;color:var(--gold)}
+.stats span{color:var(--mute);font-size:15px}
+.pid{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border-radius:16px;padding:12px 16px}
+.pid code{font-size:14px;flex:1}
+.pid button{min-height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--ink);color:var(--dark);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+
+ul.rules{list-style:none;margin:28px 0 0;padding:0}
+ul.rules li{display:flex;gap:16px;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+ul.rules em{font-style:normal;background:var(--gold);color:var(--dark);font-weight:600;font-size:13px;padding:4px 10px;border-radius:999px;white-space:nowrap}
+
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+.vcard{border-radius:24px;padding:22px;color:var(--dark);min-height:170px;display:flex;flex-direction:column}
+.vcard h3{font-size:22px}
+.vcard p{margin-top:auto;font-size:15px}
+
+.next{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:28px}
+.next div{background:var(--card);border-radius:20px;padding:20px}
+.next p{color:var(--mute);font-size:15px;margin:0}
+
+footer{border-top:1px solid var(--line)}
+footer .wrap{display:flex;gap:24px;justify-content:space-between;flex-wrap:wrap}
+
+@media(max-width:900px){.hero,.video .grid{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cards,.next{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.split{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:minmax(0,1fr)}nav .links{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.screen img{transition:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#top"><img class="mark" src="logo.svg" alt="">Pagadora</a>
+  <div class="links"><a href="#video">Demo</a><a href="#how">How it works</a><a href="#program">The program</a><a href="#next">What's next</a></div>
+</div></nav>
+
+<header class="band" id="top"><div class="wrap hero">
+  <div>
+    <h1>Your AI agent shops. You approve on your phone.</h1>
+    <p class="lede" style="margin-top:20px">Ask Claude for a voucher. Pagadora prices it, and nothing is paid until you slide to approve and sign in your own wallet. The USDC sits in a Solana escrow until the rupee voucher is delivered.</p>
+    <div class="cta"><a class="btn gold" href="#video">Watch the one-minute demo</a><a class="btn ghost" href="#how">How it works</a></div>
+    <div class="chips"><span class="chip">Solana devnet</span><span class="chip">MagicBlock rollup</span><span class="chip">Claude via MCP</span><span class="chip">USDC in, INR vouchers out</span></div>
+  </div>
+  <div class="phone-area">
+    <div class="phone"><div class="screen" id="screen"><div class="island"></div></div></div>
+    <div class="cap" aria-live="polite"><b id="capT"></b><span id="capS"></span></div>
+    <div class="steps" id="steps" role="group" aria-label="App screens"></div>
+  </div>
+</div></header>
+
+<section class="band video" id="video"><div class="wrap grid">
+  <div>
+    <h2>The whole flow in one minute</h2>
+    <p class="mute">Recorded from the real phone app. The wallet and server replies are simulated so the run is repeatable.</p>
+    <ol class="flowlist">
+      <li>Sign in with the wallet</li><li>Connect Claude</li><li>Claude asks for a ₹500 voucher</li><li>Review the price and slide to approve</li><li>Paid on Solana</li><li>The voucher lands in the wallet</li><li>Or shop without an agent</li>
+    </ol>
+  </div>
+  <video src="demo.mp4" poster="poster.jpg" controls playsinline preload="metadata"></video>
+</div></section>
+
+<section class="band" id="how"><div class="wrap">
+  <h2>The agent asks. Only the user's signature moves money.</h2>
+  <p class="lede">The agent can search, get a price and ask. It can't pay, see a voucher code or touch the wallet.</p>
+  <div class="flow" id="flow"></div>
+  <div class="split">
+    <div class="tile lav"><small>On the MagicBlock rollup</small><h3>The order's status</h3><p>While the voucher is being bought, status updates run on an ephemeral rollup: fast, with no base-layer fees.</p></div>
+    <div class="tile gold-bg"><small>Always on Solana</small><h3>The USDC and the settings</h3><p>The escrow belongs to an account that is never handed to the rollup, so a refund never waits on it.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="program" style="background:#0e0e10"><div class="wrap">
+  <h2>The escrow program is live on devnet</h2>
+  <p class="lede">Built with Anchor 1.2.2 and MagicBlock's ephemeral-rollups SDK. In the devnet runs the user held only USDC; the platform paid every fee.</p>
+  <div class="stats">
+    <div><b>10</b><span>instructions</span></div>
+    <div><b>50</b><span>requirements in the specification</span></div>
+    <div><b>31</b><span>program tests passing</span></div>
+    <div><b>4/4</b><span>end-to-end paths passed on devnet</span></div>
+  </div>
+  <div class="pid"><span class="mute" style="font-size:15px">Program ID</span><code id="pid">AjYLJk7oBobVHFxzWTCodsiGjh3AH6KJLVLJHmFv293r</code><button id="copy" type="button">Copy</button></div>
+  <ul class="rules" id="rules"></ul>
+</div></section>
+
+<section class="band" id="app"><div class="wrap">
+  <h2>Shop without an agent, streaming included</h2>
+  <p class="lede">The same catalogue serves the app's shop and the agent. It merges suppliers, so one being down doesn't stop the others. Both suppliers are stand-ins until a real partner confirms stock.</p>
+  <div class="cards">
+    <div class="vcard gold-bg"><h3>Amazon Pay</h3><span>Shopping</span><p>Voucher supplier, from ₹100</p></div>
+    <div class="vcard coral"><h3>Swiggy</h3><span>Food</span><p>Voucher supplier, from ₹100</p></div>
+    <div class="vcard lav"><h3>Netflix</h3><span>Streaming</span><p>Streaming supplier, from ₹500</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="next" style="background:#0e0e10"><div class="wrap">
+  <h2>What comes next</h2>
+  <div class="next" id="nextList"></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <div><a class="brand" href="#top" style="margin-bottom:8px"><img class="mark" src="logo.svg" alt="">Pagadora</a><p class="mute">Capstone by Pranav Gaur and Pawan (brainstorm), December 2026.</p></div>
+  <p class="mute" style="max-width:52ch">A devnet prototype: no real money or vouchers move. Screens on this page come from the app with simulated data.</p>
+</div></footer>
+
+<script>
+{
+  const shots = [
+    ["signin", "Sign in", "Your wallet is your login. You sign a message; Pagadora never holds your keys."],
+    ["connect", "Connect Claude", "One command in Claude Code, or a custom connector in the Claude app."],
+    ["approve", "Slide to approve", "Fee, GST and the 1% TDS are shown first. A tap or a flick does nothing."],
+    ["progress", "Signed and sent", "Your wallet confirms the exact USDC, then each step ticks off."],
+    ["wallet", "In your wallet", "Paid vouchers stack like cards. The code comes to you, never the agent."],
+    ["shop", "Or shop yourself", "Browse by category, Streaming included, and approve the same way."]
+  ];
+  const screen = document.getElementById("screen"), steps = document.getElementById("steps");
+  screen.insertAdjacentHTML("beforeend", shots.map(([f, t], i) => `<img src="${f}.webp" alt="${t} screen" ${i ? 'loading="lazy"' : ""}>`).join(""));
+  steps.innerHTML = shots.map(([, t], i) => `<button type="button" id="step-${i}" aria-pressed="false" title="${t}">${i + 1}</button>`).join("");
+  const imgs = screen.querySelectorAll("img"), btns = steps.querySelectorAll("button");
+  let cur = 0;
+  const show = (i) => {
+    cur = (i + shots.length) % shots.length;
+    imgs.forEach((im, k) => im.classList.toggle("on", k === cur));
+    btns.forEach((b, k) => b.setAttribute("aria-pressed", String(k === cur)));
+    document.getElementById("capT").textContent = `${cur + 1}. ${shots[cur][1]}`;
+    document.getElementById("capS").textContent = shots[cur][2];
+  };
+  btns.forEach((b, k) => b.addEventListener("click", () => show(k)));
+  screen.addEventListener("click", () => show(cur + 1));
+  steps.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") show(cur + 1); if (e.key === "ArrowLeft") show(cur - 1); });
+  show(0);
+
+  const flow = [
+    ["Agent asks", "Claude gets a quote and places the order through Pagadora's MCP server.", "off-chain"],
+    ["User signs", "The wallet signs, the quote key co-signs, and the USDC moves into escrow.", "create_order"],
+    ["Rollup tracks", "Fulfilment is recorded on MagicBlock: Fulfilling, then Fulfilled or Failed.", "set_status"],
+    ["Back to Solana", "The final status is committed back to the base layer.", "undelegate_order"],
+    ["Pay out", "Fulfilled pays the treasury. Failed or stalled returns the USDC to the user.", "settle_order"]
+  ];
+  document.getElementById("flow").innerHTML = flow.map(([h, p, c], i) => `<div><span class="n">${i + 1}</span><h3>${h}</h3><p>${p}</p><code>${c}</code></div>`).join("");
+
+  const rules = [
+    ["USDC leaves escrow only to the order's own treasury or to its user.", "REQ-43"],
+    ["Nothing leaves a user's wallet without that user's signature.", "REQ-44"],
+    ["An order pays out once, never twice.", "REQ-45"],
+    ["Escrowed USDC never leaves Solana, even while the order is on the rollup.", "REQ-48"],
+    ["Anyone can return a stalled order's USDC to its user, after expiry plus at least 1 hour.", "REQ-03, 40"],
+    ["Only the program's upgrade authority can set it up.", "REQ-50"]
+  ];
+  document.getElementById("rules").innerHTML = rules.map(([r, q]) => `<li><span>${r}</span><em>${q}</em></li>`).join("");
+
+  const next = [
+    ["Android app", "An installable APK, once Pagadora has a fixed web address."],
+    ["Compliance", "KYC, wallet screening and spending limits before any order."],
+    ["Autopay", "A monthly on-chain spending limit, so subscriptions renew without a new approval."]
+  ];
+  document.getElementById("nextList").innerHTML = next.map(([h, p]) => `<div><h3>${h}</h3><p>${p}</p></div>`).join("");
+
+  const copy = document.getElementById("copy");
+  copy.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(document.getElementById("pid").textContent); copy.textContent = "Copied"; }
+    catch { const r = document.createRange(); r.selectNodeContents(document.getElementById("pid")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); copy.textContent = "Selected"; }
+    setTimeout(() => { copy.textContent = "Copy"; }, 1800);
+  });
+}
+</script>
+</body>
+</html>
