@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countdown, inr, shortAddr, solanaPayLink, usdc } from "./format";
+import { brandStyle, countdown, merchantName, inr, shortAddr, solanaPayLink, usdc } from "./format";
 
 describe("format", () => {
   it("formats INR with Indian grouping", () => {
@@ -19,5 +19,26 @@ describe("format", () => {
   it("builds Solana Pay links with the URL encoded", () => {
     expect(solanaPayLink("https://pay.example", "abc")).toBe("solana:https%3A%2F%2Fpay.example%2Fpay%2Fabc");
     expect(shortAddr("8hBscWXnJXYihw86CyG4UEafwmJEatVsHwaJkhNb33Sb")).toBe("8hBs…33Sb");
+  });
+});
+
+describe("brandStyle", () => {
+  it("matches a merchant by sku or display name", () => {
+    expect(brandStyle("amazon-pay")).toEqual({ tone: "mustard", art: "/app/art/shopping.webp", initial: "A" });
+    expect(brandStyle("Amazon Pay")).toEqual(brandStyle("amazon-pay"));
+    expect(brandStyle("Swiggy").tone).toBe("coral");
+    expect(brandStyle("BookMyShow").art).toBeNull();
+  });
+  it("falls back to a neutral card for unknown merchants", () => {
+    expect(brandStyle("Some New Shop")).toEqual({ tone: "cream", art: null, initial: "S" });
+    expect(brandStyle("").initial).toBe("?");
+  });
+});
+
+describe("merchantName", () => {
+  it("names known skus and title-cases the rest", () => {
+    expect(merchantName("amazon-pay")).toBe("Amazon Pay");
+    expect(merchantName("swiggy")).toBe("Swiggy");
+    expect(merchantName("big-basket")).toBe("Big Basket");
   });
 });

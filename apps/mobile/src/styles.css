@@ -1,120 +1,156 @@
 /*
- * Design: the approval screen is a receipt the user signs. One bold element: the receipt's
- * top edge is a bar that drains as the 60s price hold runs out. Everything else stays quiet.
- * Palette: ink #1B1F3B, paper #EEF1F6, slip #FFFFFF, muted #5B6478, ok #0F7B5F, stop #B42318.
+ * Design v2 (design/pagadora.pen, page "v2 Wallet"): a dark wallet of bright voucher cards.
+ * Colour says what something is: lavender = an agent is asking, a merchant colour = a voucher,
+ * coral text = can't be undone. One bold moment per screen: the card, then the slide to approve.
  */
 
+@font-face {
+  font-family: "Outfit Variable"; font-style: normal; font-display: swap; font-weight: 100 900;
+  src: url("/app/fonts/outfit-latin-wght-normal.woff2") format("woff2-variations");
+}
+
 :root {
-  --ink: #1B1F3B; --paper: #EEF1F6; --slip: #FFFFFF; --muted: #5B6478; --rule: #D5DBE6;
-  --ok: #0F7B5F; --stop: #B42318;
-  --font: "Hanken Grotesk Variable", system-ui, sans-serif;
-  color-scheme: light;
+  --night: #18181B; --surface: #26262B; --line: #35353B; --cream: #FFF4DF;
+  --text-hi: #F6F2EA; --text-lo: #A19D95; --card-ink: #1E1B16;
+  --mustard: #F2B544; --coral: #F4A28C; --mint: #B9E0C6; --lavender: #A99BF0; --sky: #A9D1F2;
+  --font: "Outfit Variable", system-ui, sans-serif;
+  --r-card: 26px; --r-panel: 22px;
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; min-height: 100dvh; background: var(--paper); color: var(--ink); font: 400 1rem/1.5 var(--font); }
+body { margin: 0; min-height: 100dvh; background: var(--night); color: var(--text-hi); font: 400 1rem/1.5 var(--font); }
 a { color: inherit; }
-:focus-visible { outline: 3px solid var(--ok); outline-offset: 2px; }
-
-.page { max-width: 30rem; margin: 0 auto; padding: max(1.5rem, env(safe-area-inset-top)) 1.25rem 3rem; }
-.title { font-size: 1.75rem; line-height: 1.15; font-weight: 680; letter-spacing: -0.015em; margin: 1rem 0 0.75rem; }
-.lede { font-size: 1.125rem; color: var(--muted); margin: 0 0 1.5rem; }
-h2 { font-size: 1.0625rem; font-weight: 650; margin: 2.25rem 0 0.5rem; }
-.muted { color: var(--muted); }
-.small { font-size: 0.875rem; }
-.num { font-variant-numeric: tabular-nums; }
-.status { min-height: 1.5em; margin: 0; color: var(--muted); }
-.notice { background: var(--slip); border-left: 3px solid var(--stop); padding: 0.75rem 1rem; }
-
-/* Buttons: one primary per screen. */
-button, .button {
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; width: 100%;
-  font: 600 1rem/1 var(--font); padding: 0.95rem 1rem; border-radius: 6px; cursor: pointer; text-decoration: none;
-  border: 2px solid var(--ink); background: var(--ink); color: #fff;
-}
-button.secondary, .button.secondary { background: transparent; color: var(--ink); }
-button.link { width: auto; padding: 0.25rem 0; border: 0; background: none; color: var(--ink); text-decoration: underline; font-weight: 500; }
-button.link.danger { color: var(--stop); }
-.stack { display: grid; gap: 0.75rem; margin-top: 1.25rem; }
-.wallet img { border-radius: 6px; }
-.check { display: flex; gap: 0.75rem; align-items: flex-start; font-size: 0.9375rem; }
-.check input { width: 1.25rem; height: 1.25rem; margin-top: 0.15rem; accent-color: var(--ink); flex: none; }
-
-/* The receipt. */
-.receipt {
-  position: relative; background: var(--slip); margin-top: 1rem; padding: 1.5rem 1.25rem 1.75rem;
-  box-shadow: 0 1px 0 var(--rule), 0 18px 40px -28px rgba(27, 31, 59, 0.55);
-  /* torn bottom edge */
-  --tooth: 10px;
-  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat,
-    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--tooth) * 2) var(--tooth) repeat-x;
-          mask: linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat,
-    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--tooth) * 2) var(--tooth) repeat-x;
-}
-.drain { position: absolute; inset: 0 0 auto 0; height: 6px; background: var(--rule); }
-.drain::before {
-  content: ""; position: absolute; inset: 0; background: var(--ink);
-  transform-origin: left; transform: scaleX(var(--left, 1)); transition: transform 250ms linear;
-}
-.receipt-head .who { margin: 0.25rem 0 0; color: var(--muted); }
-.receipt-head .who strong { color: var(--ink); font-weight: 650; }
-.item { font-size: 1.5rem; line-height: 1.2; font-weight: 680; letter-spacing: -0.01em; margin: 0.15rem 0 0.5rem; }
-.lines { margin: 1.25rem 0 0; }
-.line { display: flex; align-items: baseline; gap: 0.5rem; padding: 0.3rem 0; }
-.line .leader { flex: 1; border-bottom: 1.5px dotted var(--rule); transform: translateY(-0.3em); }
-.line.total { margin-top: 0.35rem; padding-top: 0.6rem; border-top: 1.5px solid var(--ink); font-weight: 650; }
-.line.total .leader { border: 0; }
-.pay { display: flex; align-items: baseline; justify-content: flex-end; gap: 0.5rem; margin-top: 1.25rem; }
-.pay-amount { font-size: clamp(2.25rem, 11vw, 3rem); font-weight: 720; letter-spacing: -0.03em; line-height: 1; }
-.pay-unit { font-weight: 600; color: var(--muted); }
-.expiry { text-align: right; color: var(--muted); margin: 0.35rem 0 0; font-size: 0.9375rem; }
-.receipt.approved .pay-amount { color: var(--ok); }
-.receipt.rejected, .receipt.expired { opacity: 0.7; }
-
-.actions-block { display: grid; gap: 0.75rem; margin-top: 1.5rem; }
-.approve { background: var(--ok); border-color: var(--ok); font-size: 1.0625rem; padding: 1.1rem; }
-.reject { background: transparent; color: var(--stop); border-color: transparent; text-decoration: underline; }
-.desktop summary { cursor: pointer; color: var(--muted); padding: 0.5rem 0; }
-.qr { display: block; margin: 0.5rem auto; border: 8px solid var(--slip); }
-@media (pointer: coarse) { .desktop { display: none; } }
-
-.outcome { margin-top: 1.5rem; display: grid; gap: 0.5rem; }
-.stamp { justify-self: start; font-weight: 720; font-size: 1.25rem; padding: 0.2rem 0.7rem; border: 3px solid; border-radius: 4px; transform: rotate(-3deg); margin: 0; }
-.stamp.ok { color: var(--ok); }
-.stamp.no { color: var(--stop); }
-
-/* Home lists. */
-.bar { display: flex; justify-content: space-between; align-items: center; }
-.brand { font-weight: 700; letter-spacing: -0.01em; }
-.requests, .orders, .agents { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule); }
-.requests li, .orders li, .agents li { border-bottom: 1px solid var(--rule); }
-.request, .order, .agent { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.85rem 0; text-decoration: none; }
-.requests .request { padding-left: 0.75rem; border-left: 4px solid var(--ok); background: var(--slip); padding-right: 0.75rem; }
-.r-main { display: grid; min-width: 0; }
-.r-main strong { font-weight: 620; }
-.order .num { text-align: right; display: grid; }
-
+:focus-visible { outline: 3px solid var(--mustard); outline-offset: 3px; }
 [hidden] { display: none !important; }
 
-/* After Approve: what is happening now. */
-.progress-block { margin-top: 1.5rem; display: grid; gap: 0.75rem; }
+.page { max-width: 28rem; margin: 0 auto; padding: max(1.25rem, env(safe-area-inset-top)) 1.25rem max(2.5rem, env(safe-area-inset-bottom)); display: grid; gap: 1.25rem; align-content: start; }
+.title { font-size: 2.125rem; line-height: 1.1; font-weight: 700; letter-spacing: -0.03em; margin: 0; }
+.lede { font-size: 1rem; color: var(--text-lo); margin: 0; line-height: 1.45; }
+h2 { font-size: 1.125rem; font-weight: 700; margin: 0.75rem 0 0; }
+.muted { color: var(--text-lo); }
+.small { font-size: 0.875rem; }
+.num { font-variant-numeric: tabular-nums; }
+.status { min-height: 1.5em; margin: 0; color: var(--text-lo); }
+.notice { background: var(--surface); border-left: 4px solid var(--mustard); padding: 0.85rem 1rem; border-radius: 0 var(--r-panel) var(--r-panel) 0; margin: 0; }
+.mark-word { display: inline-block; background: var(--mustard); color: var(--card-ink); padding: 0 0.4em; border-radius: 999px; }
+
+/* Buttons: cream pill = the one main action. */
+button, .button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; width: 100%; min-height: 3.5rem;
+  font: 600 1rem/1 var(--font); padding: 0 1.25rem; border-radius: 999px; cursor: pointer; text-decoration: none;
+  border: 0; background: var(--cream); color: var(--card-ink);
+}
+button.secondary, .button.secondary { background: var(--surface); color: var(--text-hi); }
+button.link { width: auto; min-height: 0; padding: 0.25rem 0; background: none; color: var(--text-hi); text-decoration: underline; font-weight: 500; }
+button.link.danger, .danger { color: var(--coral); }
+.chip-btn { width: auto; min-height: 0; padding: 0.5rem 0.9rem; font-size: 0.8125rem; background: rgba(30, 27, 22, 0.12); color: var(--card-ink); }
+.stack { display: grid; gap: 0.75rem; }
+.wallet img { border-radius: 8px; }
+.check { display: flex; gap: 0.75rem; align-items: flex-start; font-size: 0.9375rem; color: var(--text-lo); }
+.check input { width: 1.25rem; height: 1.25rem; margin-top: 0.15rem; accent-color: var(--mustard); flex: none; }
+
+/* Voucher card. */
+.vcard {
+  --bg: var(--cream); position: relative; overflow: hidden; background: var(--bg); color: var(--card-ink);
+  border-radius: var(--r-card); padding: 1.25rem; min-height: 12rem; display: grid; align-content: space-between; gap: 0.5rem;
+}
+.vcard.mustard { --bg: var(--mustard); } .vcard.coral { --bg: var(--coral); } .vcard.mint { --bg: var(--mint); }
+.vcard.sky { --bg: var(--sky); } .vcard.lavender { --bg: var(--lavender); }
+.vcard .art { position: absolute; right: -1.5rem; bottom: -1.75rem; width: 11rem; height: 11rem; object-fit: cover; pointer-events: none;
+  -webkit-mask: radial-gradient(closest-side, #000 62%, #0000); mask: radial-gradient(closest-side, #000 62%, #0000); }
+.vcard-head { display: flex; align-items: center; gap: 0.75rem; position: relative; }
+.badge { width: 2.5rem; height: 2.5rem; flex: none; border-radius: 50%; background: var(--card-ink); color: var(--bg, var(--cream)); display: grid; place-items: center; font-weight: 700; }
+.vcard-name { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; margin: 0; line-height: 1.1; }
+.vcard-sub { margin: 0.25rem 0 0; font-size: 0.8125rem; opacity: 0.75; position: relative; }
+.vcard-foot { position: relative; }
+.vcard-foot small { display: block; font-size: 0.75rem; opacity: 0.7; }
+.vcard-foot strong { font-size: 1.25rem; }
+
+/* Panels and lists on the dark background. */
+.panel { background: var(--surface); border-radius: var(--r-panel); padding: 0.25rem 1.1rem; }
+.line { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0; color: var(--text-lo); }
+.line .num { color: var(--text-hi); font-weight: 500; }
+.line.total { border-top: 1px solid var(--line); color: var(--text-hi); font-weight: 700; padding: 0.9rem 0; }
+.line.total .num { font-weight: 700; }
+.pay { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+.pay-amount { font-size: clamp(2rem, 10vw, 2.5rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+.pay-unit { font-weight: 600; color: var(--text-lo); margin-left: 0.35rem; }
+.asker { display: flex; align-items: center; gap: 0.6rem; color: var(--text-lo); margin: 0; font-size: 0.9375rem; }
+.asker .badge { width: 1.75rem; height: 1.75rem; background: var(--lavender); color: var(--card-ink); font-size: 0.8rem; }
+.timer { margin-left: auto; color: var(--text-hi); font-weight: 600; }
+.hold { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.hold::before { content: ""; display: block; height: 100%; background: var(--lavender); transform-origin: left; transform: scaleX(var(--left, 1)); transition: transform 250ms linear; }
+
+/* Slide to approve. */
+.slide { --fill: 0; position: relative; height: 4rem; border-radius: 999px; background: var(--cream); color: var(--card-ink); display: flex; align-items: center; padding: 6px; touch-action: none; user-select: none; overflow: hidden; }
+.slide::before { content: ""; position: absolute; inset: 0; background: var(--mint); opacity: calc(var(--fill) * 0.9); border-radius: inherit; }
+.slide-label { position: absolute; inset: 0; display: grid; place-items: center; padding-left: 3.5rem; font-weight: 600; opacity: calc(1 - var(--fill)); pointer-events: none; }
+.slide-knob { position: relative; z-index: 1; width: 3.25rem; height: 3.25rem; min-height: 0; padding: 0; border-radius: 50%; background: var(--card-ink); color: var(--cream); cursor: grab; touch-action: none; }
+.slide-knob::after { content: ""; width: 0.6rem; height: 0.6rem; border: solid currentColor; border-width: 2.5px 2.5px 0 0; transform: translateX(-2px) rotate(45deg); }
+.slide.springing .slide-knob { transition: transform 240ms cubic-bezier(.3, 1.4, .5, 1); }
+.slide.nudge .slide-label::after { content: "  Slide all the way"; }
+.reject { background: none; color: var(--coral); min-height: 2.5rem; text-decoration: underline; }
+.desktop summary { cursor: pointer; color: var(--text-lo); padding: 0.5rem 0; }
+.qr { display: block; margin: 0.5rem auto; border: 10px solid var(--cream); border-radius: 12px; }
+@media (pointer: coarse) { .desktop { display: none; } }
+
+.outcome { display: grid; gap: 0.75rem; }
+.stamp { justify-self: start; font-weight: 800; font-size: 1.25rem; padding: 0.2rem 0.8rem; border: 3px solid; border-radius: 8px; transform: rotate(-3deg); margin: 0; }
+.stamp.no { color: var(--coral); }
+.vcard.faded { filter: grayscale(0.7); opacity: 0.55; }
+
+/* Home. */
+.bar { display: flex; justify-content: space-between; align-items: center; }
+.request-card { background: var(--lavender); color: var(--card-ink); border-radius: var(--r-card); padding: 1.25rem; display: grid; gap: 0.75rem; text-decoration: none; }
+.request-card .who { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; font-size: 0.875rem; margin: 0; }
+.request-card .who .badge { width: 1.85rem; height: 1.85rem; color: var(--lavender); font-size: 0.8rem; }
+.request-card .item { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; margin: 0; }
+.request-card .row { display: flex; justify-content: space-between; align-items: center; }
+.request-card .go { background: var(--card-ink); color: var(--cream); border-radius: 999px; padding: 0.7rem 1.3rem; font-weight: 600; }
+.card-stack { display: grid; }
+.card-stack .vcard { grid-area: 1 / 1; margin-top: calc(var(--i, 0) * 5.25rem); }
+.list { list-style: none; margin: 0; padding: 0.25rem 1rem; background: var(--surface); border-radius: var(--r-panel); }
+.list li { display: flex; align-items: center; gap: 0.85rem; padding: 0.85rem 0; }
+.list li + li { border-top: 1px solid var(--line); }
+.list .badge { --bg: var(--cream); background: var(--bg); color: var(--card-ink); }
+.list .badge.mustard { --bg: var(--mustard); } .list .badge.coral { --bg: var(--coral); } .list .badge.mint { --bg: var(--mint); } .list .badge.sky { --bg: var(--sky); }
+.r-main { display: grid; min-width: 0; flex: 1; }
+.r-main strong { font-weight: 600; }
+.r-main span { font-size: 0.8125rem; color: var(--text-lo); }
+.r-end { display: grid; justify-items: end; }
+.state { font-size: 0.75rem; font-weight: 700; }
+.state.done { color: var(--mint); } .state.wait { color: var(--mustard); } .state.bad { color: var(--coral); }
+.agent-card { background: var(--sky); color: var(--card-ink); border-radius: var(--r-card); padding: 1.1rem 1.25rem; display: grid; gap: 0.75rem; }
+.agent-card:nth-child(odd) { background: var(--lavender); }
+.agent-card .row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.agent-card p { margin: 0; font-size: 0.8125rem; }
+
+/* After approving: steps, then the paid screen. */
+.progress-block { display: grid; gap: 0.75rem; background: var(--surface); border-radius: var(--r-panel); padding: 1.1rem; }
 .progress { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.85rem; }
-.progress li { display: flex; align-items: center; gap: 0.75rem; font-weight: 550; }
-.progress li.todo { color: var(--muted); font-weight: 450; }
-.progress .mark { width: 1.5rem; height: 1.5rem; flex: none; border-radius: 50%; border: 2px solid var(--rule); box-sizing: border-box; position: relative; }
-.progress li.active .mark { border-color: var(--rule); border-top-color: var(--ok); animation: spin 0.8s linear infinite; }
-.progress li.done .mark { border-color: var(--ok); background: var(--ok); }
-.progress li.done .mark::after { content: ""; position: absolute; left: 0.42rem; top: 0.2rem; width: 0.3rem; height: 0.62rem; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.progress li { display: flex; align-items: center; gap: 0.75rem; font-weight: 600; }
+.progress li.todo { color: var(--text-lo); font-weight: 400; }
+.progress .mark { width: 1.5rem; height: 1.5rem; flex: none; border-radius: 50%; border: 2.5px solid var(--line); position: relative; }
+.progress li.active .mark { border-top-color: var(--mustard); animation: spin 0.8s linear infinite; }
+.progress li.done .mark { border-color: var(--mint); background: var(--mint); }
+.progress li.done .mark::after { content: ""; position: absolute; left: 0.38rem; top: 0.15rem; width: 0.3rem; height: 0.6rem; border: solid var(--card-ink); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* The confirmation screen. */
-.confirmed { text-align: left; }
-.confirmed .tick { width: 4.5rem; height: 4.5rem; border-radius: 50%; background: var(--ok); position: relative; margin: 1.5rem 0 1rem; animation: pop 420ms cubic-bezier(.2, .9, .3, 1.3) both; }
-.confirmed .tick::after { content: ""; position: absolute; left: 1.6rem; top: 0.95rem; width: 1rem; height: 2rem; border: solid #fff; border-width: 0 5px 5px 0; transform: rotate(45deg); }
-@keyframes pop { from { transform: scale(0.4); opacity: 0; } }
+.paid-card { position: relative; padding: 1.5rem 0.5rem 0.5rem; }
+.paid-card .vcard { transform: rotate(-4deg); animation: drop 520ms cubic-bezier(.2, .9, .3, 1.2) both; }
+.paid-card .tick { position: absolute; top: 0; right: 0.75rem; width: 4rem; height: 4rem; border-radius: 50%; background: var(--mint); border: 5px solid var(--night); animation: pop 420ms 300ms cubic-bezier(.2, .9, .3, 1.4) both; }
+.paid-card .tick::after { content: ""; position: absolute; left: 1.2rem; top: 0.6rem; width: 0.8rem; height: 1.5rem; border: solid var(--card-ink); border-width: 0 4px 4px 0; transform: rotate(45deg); }
+@keyframes pop { from { transform: scale(0.3); opacity: 0; } }
+@keyframes drop { from { transform: translateY(-2rem) rotate(4deg); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .drain::before { transition: none; }
-  .progress li.active .mark { animation: none; border-color: var(--ok); }
-  .confirmed .tick { animation: none; }
+  .hold::before, .slide.springing .slide-knob { transition: none; }
+  .progress li.active .mark { animation: none; border-color: var(--mustard); }
+  .paid-card .vcard, .paid-card .tick { animation: none; }
 }
+
+/* Sign-in: the same cards, fanned. */
+.fan { margin-top: 0.5rem; }
+.fan .vcard:nth-child(1) { transform: rotate(-5deg); }
+.fan .vcard:nth-child(2) { transform: rotate(3deg); }

@@ -1,52 +1,64 @@
 import { api, type Agent, type Approval, type Me, type Order } from "../api";
+import { voucherCard } from "../card";
 import { h, mount } from "../dom";
-import { inr, SCOPE_TEXT, shortAddr, usdc } from "../format";
+import { brandStyle, inr, merchantName, SCOPE_TEXT, shortAddr, usdc } from "../format";
 
-const STATUS_TEXT: Record<string, string> = {
-  PENDING_APPROVAL: "Waiting for you", FUNDED: "Paid, issuing voucher", FULFILLING: "Issuing voucher", FULFILLED: "Delivered",
-  SETTLED: "Delivered", EXPIRED: "Not approved", REFUNDING: "Refunding", REFUNDED: "Refunded", FAILED: "Failed, refunding", QUOTED: "Quoted",
+const STATUS_TEXT: Record<string, [string, "done" | "wait" | "bad"]> = {
+  PENDING_APPROVAL: ["Waiting for you", "wait"], FUNDED: ["Paid, issuing", "wait"], FULFILLING: ["Issuing", "wait"],
+  FULFILLED: ["Delivered", "done"], SETTLED: ["Delivered", "done"], EXPIRED: ["Not approved", "bad"], REFUNDING: ["Refunding", "bad"],
+  REFUNDED: ["Refunded", "bad"], FAILED: ["Failed, refunding", "bad"], QUOTED: ["Quoted", "wait"],
 };
+const PAID = new Set(["FUNDED", "FULFILLING", "FULFILLED", "SETTLED"]);
 
 export async function homeView(root: HTMLElement, me: Me) {
   const [pending, orders, agents] = await Promise.all([api.pending(), api.orders(), api.agents()]);
   const pushBtn = await pushButton();
+  const vouchers = orders.filter((o) => PAID.has(o.status)).slice(0, 3);
   mount(root, h("main", { class: "page" },
-    h("header", { class: "bar" }, h("span", { class: "brand" }, "Pagadora"),
+    h("header", { class: "bar" }, h("h1", { class: "title" }, "Wallet"),
       h("button", { class: "link", onclick: async () => { await api.logout(); location.assign("/app/login"); } }, "Sign out")),
     me.kyc_status !== "VERIFIED" ? h("p", { class: "notice" }, "Finish KYC before your agent can buy anything. (KYC opens in the next release.)") : null,
-    h("h1", { class: "title" }, pending.length ? `${pending.length} waiting for you` : "Nothing to approve"),
-    pending.length ? h("ul", { class: "requests" }, ...pending.map(requestRow))
-      : h("p", { class: "muted" }, "When your agent asks to buy something, it shows up here and on your phone's notifications."),
+    ...(pending.length ? pending.map(requestCard)
+      : [h("p", { class: "muted" }, "Nothing to approve. When your agent asks to buy something, it shows up here and in your notifications.")]),
     pushBtn,
-    h("h2", {}, "Connected agents"),
-    agents.length ? h("ul", { class: "agents" }, ...agents.map((a) => agentRow(a, root, me)))
-      : h("p", { class: "muted" }, "None yet. Add Pagadora as an MCP server in your agent, then sign in here when it asks."),
+    vouchers.length ? h("h2", {}, "Your vouchers") : null,
+    vouchers.length ? h("div", { class: "card-stack" }, ...vouchers.reverse().map((o, i) => voucherCard({
+      merchant: merchantName(o.sku), sub: STATUS_TEXT[o.status]?.[0] ?? o.status, footLabel: "Value", footValue: inr(Number(o.item_inr) / 100), index: i }))) : null,
     h("h2", {}, "Orders"),
-    orders.length ? h("ul", { class: "orders" }, ...orders.map(orderRow)) : h("p", { class: "muted" }, "No orders yet."),
+    orders.length ? h("ul", { class: "list" }, ...orders.map(orderRow)) : h("p", { class: "muted" }, "No orders yet."),
+    h("h2", {}, "Connected agents"),
+    agents.length ? h("div", { class: "stack" }, ...agents.map((a) => agentCard(a, root, me)))
+      : h("p", { class: "muted" }, "None yet. Add Pagadora as an MCP server in your agent, then sign in here when it asks."),
     h("p", { class: "muted small" }, `Wallet ${me.wallets.filter(Boolean).map(shortAddr).join(", ")}`)));
 }
 
-function requestRow(a: Approval) {
+function requestCard(a: Approval) {
   const s = a.summary;
-  return h("li", {}, h("a", { class: "request", href: `/app/approve/${a.id}` },
-    h("span", { class: "r-main" }, h("strong", {}, s.item), h("span", { class: "muted" }, `from ${s.agent.name}`)),
-    h("span", { class: "num" }, inr(s.face_value_inr))));
+  return h("a", { class: "request-card", href: `/app/approve/${a.id}` },
+    h("p", { class: "who" }, h("span", { class: "badge", "aria-hidden": "true" }, "AI"), `${s.agent.name} wants to buy`),
+    h("p", { class: "item" }, s.item),
+    h("span", { class: "row" }, h("span", { class: "num" }, `${usdc(s.total_usdc)} USDC · ${inr(s.total_inr)}`), h("span", { class: "go" }, "Review")));
 }
 
 function orderRow(o: Order) {
-  return h("li", { class: "order" },
-    h("span", { class: "r-main" }, h("strong", {}, o.sku), h("span", { class: "muted" }, STATUS_TEXT[o.status] ?? o.status)),
-    h("span", { class: "num" }, inr(Number(o.item_inr) / 100), h("small", { class: "muted" }, ` ${usdc((Number(o.total_usdc) / 1e6).toFixed(6))} USDC`)));
+  const name = merchantName(o.sku);
+  const b = brandStyle(o.sku);
+  const [text, kind] = STATUS_TEXT[o.status] ?? [o.status, "wait"];
+  return h("li", {},
+    h("span", { class: `badge ${b.tone}`, "aria-hidden": "true" }, b.initial),
+    h("span", { class: "r-main" }, h("strong", {}, name), h("span", {}, `${inr(Number(o.item_inr) / 100)} · ${new Date(o.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}`)),
+    h("span", { class: "r-end" }, h("span", { class: "num" }, `${usdc((Number(o.total_usdc) / 1e6).toFixed(6))} USDC`), h("span", { class: `state ${kind}` }, text)));
 }
 
-function agentRow(a: Agent, root: HTMLElement, me: Me) {
-  return h("li", { class: "agent" },
-    h("span", { class: "r-main" }, h("strong", {}, a.name), h("span", { class: "muted small" }, a.scopes.map((s) => SCOPE_TEXT[s] ?? s).join("; "))),
-    h("button", { class: "link danger", onclick: async () => {
-      if (!confirm(`Disconnect ${a.name}? It will lose access immediately.`)) return;
-      await api.disconnect(a.id);
-      await homeView(root, me);
-    } }, "Disconnect"));
+function agentCard(a: Agent, root: HTMLElement, me: Me) {
+  return h("div", { class: "agent-card" },
+    h("div", { class: "row" }, h("strong", {}, a.name),
+      h("button", { class: "chip-btn", onclick: async () => {
+        if (!confirm(`Disconnect ${a.name}? It will lose access immediately.`)) return;
+        await api.disconnect(a.id);
+        await homeView(root, me);
+      } }, "Disconnect")),
+    h("p", {}, `Can: ${a.scopes.map((s) => SCOPE_TEXT[s] ?? s).join("; ")}`));
 }
 
 async function pushButton(): Promise<Node | null> {

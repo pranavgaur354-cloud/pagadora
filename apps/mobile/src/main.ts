@@ -1,4 +1,3 @@
-import "@fontsource-variable/hanken-grotesk";
 import "./styles.css";
 import { api, ApiError } from "./api";
 import { h, mount } from "./dom";
