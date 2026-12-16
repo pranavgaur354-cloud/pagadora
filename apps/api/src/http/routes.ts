@@ -8,6 +8,7 @@ import { safeEqual } from "../auth/crypto.js";
 import { SESSION_COOKIE, type SessionService } from "../auth/sessions.js";
 import type { SiwsService } from "../auth/siws.js";
 import type { Db } from "../db/pool.js";
+import { CATEGORIES } from "../catalog/catalog.js";
 import { DomainError } from "../errors.js";
 import { selfPrincipal, type OrderView, type Principal, type QuoteView } from "../orders/engine.js";
 import { consentPage, errorPage } from "./consent-page.js";
@@ -180,7 +181,7 @@ export function registerRoutes(app: FastifyInstance, d: RouteDeps) {
   app.get("/api/connect", async () => ({ mcp_url: `${d.baseUrl}/mcp`, server_name: "pagadora" }));
 
   // ---------- shop: the user browses and buys without an agent ----------
-  const CATEGORY = z.enum(["shopping", "food", "entertainment", "travel"]);
+  const CATEGORY = z.enum(CATEGORIES);
   app.get("/api/catalog", { preHandler: requireUser }, async (req) => {
     const { category } = z.object({ category: CATEGORY.optional() }).parse(req.query);
     return d.shop.search(category ? { category } : {});

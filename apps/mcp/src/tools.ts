@@ -59,10 +59,10 @@ export function buildServer(ports: PlatformPorts, p: Principal): McpServer {
 
   server.registerTool("search_catalog", {
     title: "Search vouchers",
-    description: "Search Indian brand gift vouchers by brand name, category or maximum face value in INR. Returns SKUs and the face values each is sold in. Use the sku and one of face_values_inr with get_quote.",
+    description: "Search Indian brand gift vouchers and subscription codes (category streaming: Netflix, Google Play for YouTube Premium) by brand name, category or maximum face value in INR. Returns SKUs and the face values each is sold in. Use the sku and one of face_values_inr with get_quote.",
     inputSchema: z.object({
       query: z.string().max(100).optional().describe("Brand or keyword, e.g. 'amazon', 'swiggy'"),
-      category: z.enum(["shopping", "food", "entertainment", "travel"]).optional(),
+      category: z.enum(["shopping", "food", "entertainment", "travel", "streaming"]).optional(),
       max_face_value_inr: z.number().int().positive().optional().describe("Only items sold at or below this face value"),
     }),
     annotations: { readOnlyHint: true, openWorldHint: false },

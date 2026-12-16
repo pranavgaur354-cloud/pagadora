@@ -55,3 +55,12 @@ describe("claudeCodeCommand", () => {
     expect(claudeCodeCommand("pagadora", "https://x.example/mcp")).toBe("claude mcp add --transport http pagadora https://x.example/mcp");
   });
 });
+
+describe("streaming brands", () => {
+  it("gives Netflix, Google Play and Spotify a colour and the streaming art", () => {
+    expect(brandStyle("Netflix")).toMatchObject({ tone: "lavender", art: "/app/art/streaming.webp", initial: "N" });
+    expect(brandStyle("google-play")).toMatchObject({ tone: "sky", art: "/app/art/streaming.webp" });
+    expect(brandStyle("Spotify").tone).toBe("mint");
+    expect(merchantName("google-play")).toBe("Google Play");
+  });
+});

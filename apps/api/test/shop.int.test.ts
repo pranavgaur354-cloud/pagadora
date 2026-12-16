@@ -51,6 +51,12 @@ describe("shop: browse", () => {
     expect(food.every((i) => i.category === "food")).toBe(true);
   });
 
+  it("includes the streaming supplier's codes", async () => {
+    const { cookie } = await signIn();
+    const items = (await get("/api/catalog?category=streaming", cookie)).json() as { sku: string }[];
+    expect(items.map((i) => i.sku)).toEqual(expect.arrayContaining(["netflix", "google-play"]));
+  });
+
   it("refuses to show the catalogue without a session", async () => {
     expect((await get("/api/catalog")).statusCode).toBe(401);
   });

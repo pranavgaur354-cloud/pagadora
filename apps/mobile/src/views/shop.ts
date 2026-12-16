@@ -3,7 +3,7 @@ import { voucherCard } from "../card";
 import { h, mount } from "../dom";
 import { countdown, inr, usdc } from "../format";
 
-const CATEGORIES = [["", "All"], ["shopping", "Shopping"], ["food", "Food"], ["entertainment", "Movies & events"], ["travel", "Travel"]] as const;
+const CATEGORIES = [["", "All"], ["shopping", "Shopping"], ["food", "Food"], ["streaming", "Streaming"], ["entertainment", "Movies & events"], ["travel", "Travel"]] as const;
 
 /** Browse: every voucher Pagadora sells, by category. */
 export async function shopView(root: HTMLElement, category = "") {
